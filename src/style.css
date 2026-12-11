@@ -439,3 +439,12 @@ main { position:relative; }
   .route-live .map-pod { width:30px; }
   .route-live .map-icon.icon-tamil-nadu { width:10.5%; }
 }
+
+/* Banner headings: three lines on larger screens, two on phones. Phones size the type so the
+   longest line ("superfoods for trade") fits the width. */
+.banner :is(h1,h2) .line-phone { display:none; }
+@media(max-width:767px){
+  .banner :is(h1,h2) .line-wide { display:none; }
+  .banner :is(h1,h2) .line-phone { display:block; }
+  .banner :is(h1,h2) { font-size:min(44px, calc((100vw - 32px) / 12.1)); }
+}

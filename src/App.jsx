@@ -22,14 +22,15 @@ function submitEnquiry(event) {
   button.dataset.state = 'sent';
   setTimeout(() => delete button.dataset.state, 2600);
 } 
-// Each banner heading is three set lines, the same on phones and desktop.
+// Each banner heading is three set lines on larger screens and two on phones (only one set shows).
 // The inner span lets each line rise out of its own mask.
-const lines = title => title.map(l => <span key={l} className="line"><span>{l}</span></span>);
+const set = (title, kind) => title.map(l => <span key={kind + l} className={'line line-' + kind}><span>{l}</span></span>);
+const lines = (title, phone) => [...set(title, 'wide'), ...set(phone, 'phone')];
 // Hero banners, shown in this order. The last one hands the pod over to the scroll journey.
 const banners = [
-  {id:'nutrition', label:'Nutrition', alt:'Breakfast porridge in a terracotta bowl beside a brass bowl of multigrain nutrition mix', title:['Nourishing','blends, ready','for bulk'], lead:'Premium Nutrition Mix of grains, millets, pulses and nuts, packed in 5 to 25 kg sizes.', href:'#nutrition', cta:'Explore nutrition'},
-  {id:'moringa', label:'Moringa', alt:'Moringa powder in a stoneware bowl beside fresh moringa leaves and green capsules in a brass dish', title:['Moringa','grown in','Tamil Nadu'], lead:'Shade-dried moringa powder and vegan HPMC capsules for bulk trade.', href:'#moringa', cta:'Explore moringa'},
-  {id:'pepper', label:'Pepper', alt:'Black peppercorns in a stone bowl beside a fresh green pepper spike and white peppercorns in a brass dish', title:['Black gold','from Idukki','& Wayanad'], lead:'Black pepper MG 1, whole white pepper and green peppercorns in brine from Idukki and Wayanad.', href:'#pepper', cta:'Explore pepper'},
+  {id:'nutrition', label:'Nutrition', alt:'Breakfast porridge in a terracotta bowl beside a brass bowl of multigrain nutrition mix', title:['Nourishing','blends, ready','for bulk'], phone:['Nourishing blends,','ready for bulk'], lead:'Premium Nutrition Mix of grains, millets, pulses and nuts, packed in 5 to 25 kg sizes.', href:'#nutrition', cta:'Explore nutrition'},
+  {id:'moringa', label:'Moringa', alt:'Moringa powder in a stoneware bowl beside fresh moringa leaves and green capsules in a brass dish', title:['Moringa','grown in','Tamil Nadu'], phone:['Moringa grown','in Tamil Nadu'], lead:'Shade-dried moringa powder and vegan HPMC capsules for bulk trade.', href:'#moringa', cta:'Explore moringa'},
+  {id:'pepper', label:'Pepper', alt:'Black peppercorns in a stone bowl beside a fresh green pepper spike and white peppercorns in a brass dish', title:['Black gold','from Idukki','& Wayanad'], phone:['Black gold from','Idukki & Wayanad'], lead:'Black pepper MG 1, whole white pepper and green peppercorns in brine from Idukki and Wayanad.', href:'#pepper', cta:'Explore pepper'},
   {id:'cardamom', label:'Cardamom', alt:'Green cardamom in an engraved brass urli on an ivory tabletop', lead:'Explore cardamom, pepper, moringa and nutrition products for bulk trade.', href:'#products', cta:'Explore products'}
 ];
 function Banners() {
@@ -41,7 +42,7 @@ function Banners() {
       </div>
       <div className="wrap banner-copy"><div>
         <p className="eyebrow">{String(i+1).padStart(2,'0')} · {b.label}</p>
-        {b.title ? <h2>{lines(b.title)}</h2> : <h1>{lines(['Indian spices', '& superfoods', 'for trade'])}</h1>}
+        {b.title ? <h2>{lines(b.title, b.phone)}</h2> : <h1>{lines(['Indian spices', '& superfoods', 'for trade'], ['Indian spices &', 'superfoods for trade'])}</h1>}
         <p className="lead">{b.lead}</p>
         <div className="actions"><a className="button" href={b.href}>{b.cta}</a><a className="text-link" href="#contact">Trade enquiry ↗</a></div>
       </div></div>
