@@ -440,11 +440,11 @@ main { position:relative; }
   .route-live .map-icon.icon-tamil-nadu { width:10.5%; }
 }
 
-/* Banner headings: three lines on larger screens, two on phones. Phones size the type so the
-   longest line ("superfoods for trade") fits the width. */
+/* Banner headings: three lines on larger screens, two on phones, at 34px with 40px line spacing.
+   A phone line too long for a narrow screen wraps onto another line. */
 .banner :is(h1,h2) .line-phone { display:none; }
 @media(max-width:767px){
   .banner :is(h1,h2) .line-wide { display:none; }
-  .banner :is(h1,h2) .line-phone { display:block; }
-  .banner :is(h1,h2) { font-size:min(44px, calc((100vw - 32px) / 12.1)); }
+  .banner :is(h1,h2) .line-phone { display:block; width:auto; white-space:normal; }
+  .banner :is(h1,h2) { font-size:34px; line-height:40px; }
 }
