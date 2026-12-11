@@ -39,7 +39,10 @@ function buildBanners(mobile, {landing, exitDown, slow}) {
   const last = banners.length - 1;
   const image = i => banners[i].querySelector('.banner-photo');
   const copy = i => banners[i].querySelector('.banner-copy');
-  const headingLines = i => banners[i].querySelectorAll(':is(h1,h2) .line > span');
+  // Only the lines shown on this screen (two on phones, three on larger screens). Animating the
+  // hidden set too would make the last heading's rise run past the end of the timeline, so the
+  // banner stops would no longer line up with the scroll stops.
+  const headingLines = i => banners[i].querySelectorAll(':is(h1,h2) ' + (mobile ? '.line-phone' : '.line-wide') + ' > span');
   const hidden = mobile ? 'inset(100% 0% 0% 0%)' : 'inset(0% 0% 0% 100%)';
   const drift = mobile ? 'yPercent' : 'xPercent';
   intro.classList.add('banners-live');
@@ -62,6 +65,8 @@ function buildBanners(mobile, {landing, exitDown, slow}) {
     if (!mobile) timeline.fromTo(edge, {left: '100%', autoAlpha: 1}, {left: '0%', duration: 1, immediateRender: false}, at).set(edge, {autoAlpha: 0}, at + 1);
     timeline.addLabel('b' + i, i);
   }
+  // Each banner sits at a whole number on the timeline, which must end at the last one.
+  if (timeline.duration() > last) console.warn('Banner timeline runs past the last banner:', timeline.duration());
   timeline.eventCallback('onUpdate', () => {
     const p = timeline.progress() * last;
     rail.forEach((link, i) => {
