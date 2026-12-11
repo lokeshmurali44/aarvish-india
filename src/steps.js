@@ -1,0 +1,171 @@
+import gsap from 'gsap';
+import ScrollTrigger from 'gsap/ScrollTrigger';
+import {Observer} from 'gsap/Observer';
+
+gsap.registerPlugin(Observer);
+
+// A wheel event after this long a pause starts a new gesture. Trackpads keep sending wheel
+// events for a second or more after a swipe; those count as the same gesture.
+const QUIET_MS = 180;
+const STEP_SECONDS = .6;
+// Slow steps (see the slow option) take longer, with a softer ease.
+const SLOW_SECONDS = 1.1;
+
+// While a pinned section is on screen, each wheel notch, trackpad swipe or touch swipe moves
+// exactly one step, up or down. Past the first or last step the same gesture carries the page out.
+// Options, each a function returning a scroll position:
+//   landing  - more stops after the last step, as a list (About us, the map, the catalogue, ...)
+//   exitDown - where the gesture after the last stop lands
+//   exitUp   - where the gesture before the first step lands
+//   slow     - stops whose step to the next stop (and back) is slow, as a list
+export function stepThrough(trigger, steps, {landing, exitDown, exitUp, slow} = {}) {
+  const last = steps - 1;
+  const at = i => trigger.start + (trigger.end - trigger.start) * i / last;
+  const stops = () => {
+    const list = Array.from({length: steps}, (_, i) => at(i));
+    // Stops not yet known (before measuring) are skipped.
+    for (const y of landing ? landing() : []) if (Number.isFinite(y) && y > list[list.length - 1] + 1) list.push(y);
+    return list;
+  };
+  const nearest = () => {
+    const list = stops();
+    let best = 0;
+    list.forEach((y, i) => {if (Math.abs(y - scrollY) < Math.abs(list[best] - scrollY)) best = i;});
+    return best;
+  };
+  // gestureAt: when the latest gesture began. stepAt: when the latest step was taken.
+  // A gesture may take one step only, so a step needs a gesture that began after the last one.
+  let gestureAt = 0, stepAt = -Infinity, lastWheel = -Infinity;
+  let direct = false;
+  let moving = false, leaving = false;
+  // Trackpads send no pause between swipes: a new swipe shows up as a change of direction, or
+  // as the scroll amount rising again once the last swipe's momentum has been fading. The rise
+  // can be a sudden jump, or a gentle ramp from almost nothing when the fingers land mid-glide
+  // (the glide stops and the new swipe builds up). Fading means at least six falling amounts in a
+  // row, down to about a third of the peak, so the jitter of a slow drag doesn't count. peak is the
+  // amount the fall started from; trough is the smallest amount since fading began.
+  let lastSize = 0, lastSign = 0, shrinking = 0, peak = 0, trough = Infinity;
+  const onWheel = event => {
+    direct=false;
+    const now = performance.now(), size = Math.abs(event.deltaY), sign = Math.sign(event.deltaY);
+    const paused = now - lastWheel >= QUIET_MS;
+    const reversed = sign !== 0 && lastSign !== 0 && sign !== lastSign;
+    const fading = shrinking >= 6 && lastSize <= peak * .35;
+    const jump = fading && size > lastSize * 1.5 && size > 6;
+    const ramp = fading && trough <= 4 && size >= Math.max(trough * 3, 10);
+    if (paused || reversed || jump || ramp) {gestureAt = now; shrinking = 0; peak = size; trough = Infinity;}
+    else if (size <= lastSize) {shrinking++; if (fading || (shrinking >= 6 && size <= peak * .35)) trough = Math.min(trough, size);}
+    // Rising before any fade is the swipe still building up: the fall starts again from here.
+    else if (!fading) {shrinking = 0; peak = size;}
+    // Once fading, small rises are jitter.
+    else trough = Math.min(trough, size);
+    lastSize = size; lastSign = sign || lastSign; lastWheel = now;
+  };
+  let touching = false;
+  const onTouch = () => {direct=false;gestureAt = performance.now(); touching = true;};
+  const onTouchEnd = event => {if (!event.touches.length) touching = false;};
+  addEventListener('wheel', onWheel, {passive: true, capture: true});
+  addEventListener('touchstart', onTouch, {passive: true, capture: true});
+  addEventListener('touchend', onTouchEnd, {passive: true, capture: true});
+  addEventListener('touchcancel', onTouchEnd, {passive: true, capture: true});
+
+  const scroller = {y: 0};
+  const scrollTween = (target, duration, ease, done) => {
+    scroller.y = scrollY;
+    gsap.to(scroller, {
+      y: target, duration, ease, overwrite: true,
+      onUpdate: () => window.scrollTo({top: scroller.y, behavior: 'instant'}),
+      onComplete: done
+    });
+  };
+  // Swipes that arrive mid-step are remembered (up to two) and taken one by one as steps end.
+  // A swipe the other way replaces them.
+  let queued = 0;
+  const go = (target, gentle = false) => {
+    // A step replaces any exit still under way (its tween is overwritten and never completes).
+    if (leaving) {leaving = false; observer.enable();}
+    moving = true;
+    scrollTween(target, gentle ? SLOW_SECONDS : STEP_SECONDS, gentle ? 'sine.inOut' : 'power2.inOut', () => {
+      moving = false;
+      if (queued) {const direction = Math.sign(queued); queued -= direction; stepAt = -Infinity; step(direction);}
+    });
+  };
+  // Leaving the section: from the last banner this tips the pod off the rim.
+  const leave = target => {
+    observer.disable(); leaving = true; queued = 0;
+    const duration = gsap.utils.clamp(.6, 1.1, Math.abs(target - scrollY) / 800);
+    scrollTween(target, duration, 'power2.inOut', () => {leaving = false;});
+  };
+
+  const step = direction => {
+    if (gestureAt <= stepAt || leaving) return;
+    if (moving) {queued = Math.sign(queued) === direction ? gsap.utils.clamp(-2, 2, queued + direction) : direction; stepAt = performance.now(); return;}
+    stepAt = performance.now();
+    const list = stops(), next = nearest() + direction, end = list[list.length - 1];
+    const down = exitDown && exitDown();
+    // At the bottom of the page there is nothing further to scroll to.
+    if (next >= list.length && end >= document.documentElement.scrollHeight - innerHeight - 1) return;
+    if (next >= list.length) return leave(Number.isFinite(down) ? Math.max(end + 2, down) : end + innerHeight * .4);
+    if (next < 0) {
+      const up = exitUp && exitUp();
+      if (Number.isFinite(up)) return leave(Math.min(trigger.start - 2, up));
+      return trigger.start > 4 ? leave(Math.max(0, trigger.start - innerHeight * .4)) : undefined;
+    }
+    // A step is slow when the upper of its two stops is one of the slow stops.
+    const from = list[Math.min(next, next - direction)];
+    const gentle = (slow ? slow() : []).some(y => Math.abs(y - from) < 2);
+    go(list[next], gentle);
+  };
+
+  const observer = Observer.create({
+    target: window, type: 'wheel,touch', preventDefault: true, tolerance: 12, wheelSpeed: -1,
+    onUp: () => step(1), onDown: () => step(-1)
+  });
+  observer.disable();
+
+  // The back-to-top button sets data-jumping on <html> while it scrolls the page up.
+  const jumping = () => document.documentElement.dataset.jumping !== undefined;
+  const cancelForLink = () => {
+    gsap.killTweensOf(scroller);
+    moving=false; leaving=false; queued=0; direct=true;
+  };
+  addEventListener('catalogue-navigation',cancelForLink);
+  const settle = () => {
+    if(direct) return;
+    if (moving || leaving || !observer.isEnabled || jumping()) return;
+    const target = stops()[nearest()];
+    if (Math.abs(scrollY - target) > 2) go(target);
+  };
+  // Only take over input while the section is pinned.
+  const watch = () => {
+    if (jumping()) {if (observer.isEnabled && !moving) observer.disable(); return;}
+    const list = stops();
+    const inside = scrollY >= list[0] - 1 && scrollY <= list[list.length - 1] + 1;
+    if (inside && !observer.isEnabled && !leaving) {
+      observer.enable();
+      // A swipe or momentum that carried the page in doesn't count as a step; settle on the nearest one.
+      if (touching || performance.now() - lastWheel < QUIET_MS) stepAt = performance.now();
+      settle();
+    } else if (!inside && observer.isEnabled && !moving) observer.disable();
+  };
+  addEventListener('scroll', watch, {passive: true});
+  ScrollTrigger.addEventListener('refresh', watch);
+  // Keyboard, scrollbar or a link can stop the page between steps.
+  ScrollTrigger.addEventListener('scrollEnd', settle);
+  watch();
+  return {
+    to: i => go(at(gsap.utils.clamp(0, last, i))),
+    kill() {
+      removeEventListener('catalogue-navigation',cancelForLink);
+      gsap.killTweensOf(scroller);
+      observer.kill();
+      removeEventListener('wheel', onWheel, {capture: true});
+      removeEventListener('touchstart', onTouch, {capture: true});
+      removeEventListener('touchend', onTouchEnd, {capture: true});
+      removeEventListener('touchcancel', onTouchEnd, {capture: true});
+      removeEventListener('scroll', watch);
+      ScrollTrigger.removeEventListener('refresh', watch);
+      ScrollTrigger.removeEventListener('scrollEnd', settle);
+    }
+  };
+}

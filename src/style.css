@@ -1,0 +1,441 @@
+:root{--paper:#fbf8ef;--warm:#f0ead8;--ink:#202b23;--green:#005f2c;--gold:#c28c17;--line:#d9ceb0;--brass:#765514;--display:"Trajan Pro","Trajan Pro 3","trajan-pro-3","trajan-pro",Georgia,serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Arial,sans-serif}a{color:inherit}img{max-width:100%;display:block}button{font:inherit}a:focus-visible,button:focus-visible{outline:3px solid #9a6916;outline-offset:4px}.wrap{width:min(1200px,calc(100% - 48px));margin-inline:auto}.skip{position:absolute;left:12px;top:12px;transform:translateY(-150%);background:white;padding:10px}.skip:focus{transform:none}.site-header{border-bottom:1px solid var(--line)}.nav,.nav nav,.actions{display:flex;align-items:center;gap:24px;flex-wrap:wrap}.nav{justify-content:space-between;min-height:82px}.nav img{width:145px;height:auto;object-fit:contain}.nav nav a,.catalogue-nav a{text-decoration:none}.nav a:hover,.catalogue-nav a:hover{text-decoration:underline}.hero,.chapter-layout{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(28px,6vw,95px)}.hero{padding-block:clamp(40px,7vw,110px);align-items:center}.eyebrow{font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);margin:0 0 14px}h1,h2,h3{margin:0;font-family:var(--display);font-weight:400;line-height:1.09}h1{font-size:clamp(40px,6vw,90px);color:var(--green)}h2{font-size:clamp(33px,4vw,58px)}h3{font-size:clamp(22px,2.35vw,32px)}.lead{font-size:clamp(1rem,1.5vw,1.2rem);max-width:35ch;margin:20px 0 28px}.button{background:var(--green);color:white;border-radius:4px;display:inline-flex;align-items:center;min-height:48px;padding:0 18px;text-decoration:none}.button:hover{background:#004920}.text-link{padding:10px 0}.hero figure{margin:0}.image-frame{position:relative;padding:8px;overflow:hidden}.image-frame::before{content:"";position:absolute;inset:0;border:1px solid var(--gold);animation:frame .65s ease-out both;pointer-events:none;z-index:1}.image-frame img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}@keyframes frame{from{clip-path:inset(0 100% 100% 0)}to{clip-path:inset(0)}}figcaption{font-size:.82rem;margin-top:11px;color:#526357}.origin,.chapter{padding-block:clamp(42px,6vw,86px)}.origin{background:var(--warm);text-align:center}.ornament{width:126px;margin:0 auto 24px;display:flex;align-items:center;gap:10px;color:var(--gold)}.ornament::before,.ornament::after{content:"";height:1px;background:currentColor;flex:1}.ornament i{width:7px;height:7px;background:currentColor;transform:rotate(45deg)}.regions{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:30px}.regions strong{font:400 26px var(--display)}.regions p{margin:4px 0}.catalogue-nav{position:sticky;top:0;background:var(--paper);border-block:1px solid var(--line);z-index:4}.catalogue-nav nav{display:flex;gap:6px 30px;flex-wrap:wrap;justify-content:center;padding-block:12px}.chapter{scroll-margin-top:80px;border-bottom:1px solid var(--line)}.products{display:grid;gap:20px}.product{border-top:1px solid var(--line);padding:16px 0}.product p{margin:8px 0 14px}.product a{font-weight:bold;font-size:.9rem}.product dl{margin:0 0 14px}.product dl div{display:grid;grid-template-columns:minmax(90px,.55fr) 1fr;gap:10px;padding:5px 0}.product dd{margin:0}.product dt{font-weight:bold}.dark{background:#222a21;color:#fbf8ef}.dark .eyebrow{color:#e7c375}.dark .product{border-color:#746a4f}.form-selector{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.form-selector button{border:1px solid var(--line);background:transparent;color:var(--ink);padding:9px 12px;cursor:pointer}.form-selector [aria-pressed="true"]{color:white;background:var(--green);border-color:var(--green)}.product-selected{animation:enter .32s ease-out both}@keyframes enter{from{opacity:.55;transform:translateY(6px)}to{opacity:1;transform:none}}.trade{background:var(--warm)}.trade p:not(.eyebrow){margin-top:0;max-width:48ch}footer{padding:24px 0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:.85rem}@media(max-width:750px){.wrap{width:calc(100% - 32px)}.hero,.chapter-layout{grid-template-columns:1fr;gap:26px}.nav,.nav nav,.actions{gap:12px}.nav nav a{font-size:.84rem}.regions{grid-template-columns:1fr}.catalogue-nav nav{gap:6px 14px;font-size:.88rem}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important}}
+
+[hidden] { display: none !important; }
+h1 { font-size: clamp(42px,5vw,72px); line-height: 1.085; }
+h2 { font-size: clamp(32px,3.4vw,44px); line-height: 1.14; }
+h3 { font-size: clamp(24px,2.2vw,28px); line-height: 1.2; }
+.skip { z-index: 10; }
+.category { padding-block: clamp(40px,6vw,50px); }
+.category header { text-align: center; margin-bottom: 30px; }
+.ornament { width: 160px; }
+.form-selector { justify-content: center; gap: 5px; margin: 0 auto 30px; }
+.form-selector button, #menu-toggle { border-radius: 4px; min-height: 44px; padding-inline: 15px; }
+.product { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: center; gap: clamp(30px,6vw,85px); border: 0; padding: 0; }
+.product + .product:not([hidden]) { margin-top: 20px; }
+.product-info { max-width: 520px; }
+.product-info h3 { font-size: clamp(27px,3vw,42px); }
+.product .lead-spec { border-block: 1px solid var(--line); padding-block: 14px; }
+.product .form { margin-block: 8px 18px; }
+.product details { margin: 14px 0 22px; }
+.product summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; cursor: pointer; font-weight: bold; list-style: none; }
+.product summary::-webkit-details-marker { display:none; }
+.product summary::after { content: ''; border-right: 1.5px solid; border-bottom: 1.5px solid; width: 8px; height: 8px; transform: rotate(45deg); margin-right: 5px; transition: transform .2s; }
+.product details[open] summary::after { transform: rotate(225deg); }
+.product dl div { border-bottom: 1px solid var(--line); padding-block: 8px; }
+.enquiry-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.secondary { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border: 1px solid currentColor; border-radius: 4px; text-decoration: none; color: var(--green); }
+.secondary:hover { background: #e8efe5; }
+.button { font-weight: 700; padding-inline: 20px; }
+.button:active { background: #003818; }
+.button,.secondary,.form-selector button { transition: background-color .15s,color .15s; }
+.dark { --line: #766f58; }
+.dark .secondary,.dark .form-selector button { color: var(--paper); }
+.dark .form-selector [aria-pressed=true],.dark .button,.dark .secondary:hover { background: var(--paper); color: var(--ink); }
+.catalogue-nav a[aria-current] { font-weight: 700; text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 6px; }
+summary:focus-visible { outline: 3px solid var(--brass); outline-offset:4px; }
+.category .image-frame::before { animation: none; }
+.regions > div { border-top: 1px solid var(--gold); padding: 16px 0; }
+#menu-toggle { background: transparent; color: var(--green); border: 1px solid var(--green); cursor: pointer; }
+@media(max-width:767px) {
+  .wrap { width: calc(100% - 32px); }
+  .hero,.chapter-layout,.product { grid-template-columns: minmax(0,1fr); gap: 22px; }
+  .nav { min-height: 68px; padding-block: 8px; }
+  .nav nav { width: 100%; flex-direction: column; align-items: stretch; gap: 0; padding-bottom: 12px; }
+  .nav nav a { padding: 12px; font-size: 16px; }
+  .enquiry-actions { flex-direction: column; }
+  .enquiry-actions a { width: 100%; justify-content: center; }
+  .image-frame { padding:6px; }
+  .ornament { width:120px; }
+  .product-info { max-width: none; }
+  .form-selector { margin-bottom:20px; }
+  .regions { grid-template-columns: 1fr; }
+}
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important; } }
+
+.about { border-top:1px solid var(--line); }
+.about p:not(.eyebrow), .trade header h2 + p { max-width:58ch; margin:0 0 16px; }
+.trade header h2 + p { margin-top:20px; }
+#trade-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 16px; }
+#trade-form label { display:grid; gap:6px; font-weight:bold; font-size:15px; }
+#trade-form .wide { grid-column:1/-1; }
+#trade-form :is(input,select,textarea) { width:100%; min-width:0; min-height:48px; padding:10px 12px; background:var(--paper); color:var(--ink); font:normal 16px/1.4 Arial,sans-serif; border:1px solid #958c75; border-radius:4px; }
+#trade-form textarea { resize:vertical; }
+#trade-form :focus-visible { outline:3px solid var(--brass);outline-offset:3px; }
+#trade-form button { cursor:pointer; justify-content:center; }
+#trade-form .button { border:0; }
+#trade-form .secondary { background:transparent; }
+@media(max-width:767px) { #trade-form {grid-template-columns:1fr;gap:16px;} }
+.contact-icons { display:flex; align-items:center; gap:8px; margin-top:12px; }
+.contact-icons a { background:#fff; display:grid; place-items:center; width:44px; height:44px; color:var(--green); border-radius:4px; }
+.contact-icons a:hover { box-shadow:inset 0 0 0 1px currentColor; }
+.contact-icons svg { width:24px; height:24px; }
+
+footer.wrap { align-items:center; }
+footer img { width:145px; height:auto; }
+#menu-toggle { display:grid; place-items:center; width:44px; height:44px; padding:0; }
+#menu-toggle .close-menu, #menu-toggle[aria-expanded="true"] .hamburger { display:none; }
+#menu-toggle[aria-expanded="true"] .close-menu { display:inline; }
+/* Each line is its own mask for the rising-text reveal. The mask is as wide as the line's text
+   (not the text column), so a line longer than the column is never cut off at the right. */
+.banner :is(h1,h2) .line { display:block; width:max-content; white-space:nowrap; overflow:hidden; padding:0 .08em .1em 0; margin:0 -.08em -.1em 0; }
+.banner :is(h1,h2) .line > span { display:inline-block; }
+
+/* Pinned sections are sized by GSAP to fractional pixel widths; never let that add a sideways scrollbar. */
+body { overflow-x:clip; }
+
+/* Scroll narrative */
+main { position:relative; }
+
+/* Four-banner hero. Without JS (or with reduced motion) the banners simply stack. */
+.intro { position:relative; background:#e2b687; }
+.intro .site-header { position:absolute; inset:0 0 auto; z-index:6; border-bottom:0; background:transparent; }
+.banner { position:relative; display:flex; align-items:center; min-height:100vh; min-height:100svh; overflow:hidden; background:#e2b687; }
+.banner-media { position:absolute; inset:0; overflow:hidden; }
+.banner-photo { width:100%; height:100%; object-fit:cover; object-position:62% 50%; will-change:transform; }
+.banner-copy { position:relative; z-index:2; padding-block:110px 90px; }
+.banner-copy > div { max-width:min(46%,560px); }
+.banner :is(h1,h2) { color:#16452d; font-size:clamp(44px,5.2vw,82px); line-height:1.04; letter-spacing:-.03em; }
+.banner .lead { max-width:42ch; }
+.banner .actions { gap:24px; }
+.rim-pod { position:absolute; left:0; top:0; height:auto; transform:translate(-50%,-50%) rotate(-15deg); opacity:0; pointer-events:none; filter:drop-shadow(2px 4px 2px #38260055); }
+.banners-live .rim-pod { opacity:1; }
+.banner-rail, .wipe-edge { display:none; }
+.banners-live { height:100vh; height:100svh; overflow:hidden; }
+.banners-live .banner { position:absolute; inset:0; }
+.banners-live .banner-rail { display:flex; position:absolute; z-index:6; left:max(24px,calc((100% - 1200px)/2)); bottom:26px; gap:10px; margin:0; padding:0; }
+.banner-rail a { display:block; width:56px; padding-block:12px; }
+.banner-rail i { display:block; height:3px; border-radius:2px; background:#3a2e1626; overflow:hidden; }
+.banner-rail i b { display:block; height:100%; background:var(--brass); transform-origin:left; transform:scaleX(var(--fill,0)); }
+.banners-live .wipe-edge { display:block; position:absolute; z-index:3; top:0; bottom:0; left:100%; width:2px; background:linear-gradient(transparent,var(--gold) 20%,var(--gold) 80%,transparent); opacity:0; pointer-events:none; }
+
+.travelling-pod { pointer-events:none;position:absolute;left:0;top:0;width:clamp(42px,4.8vw,76px);z-index:3;opacity:0;filter:drop-shadow(2px 5px 3px #38260044); }
+.about { background:#fbf8ef; }
+.about header { position:relative; }
+.about .pod-waypoint { display:block;width:150px;height:1.5px;background:var(--gold);margin:30px 0 0 auto;transform-origin:center;translate:25% 0; }
+.about .chapter-layout { align-items:center; }
+.about .chapter-layout>div p:first-child { font:400 clamp(22px,2vw,31px)/1.35 Georgia,serif;color:#214d35; }
+/* Sourcing: the spice route. Without JS every place is listed; live, choosing a place on the map shows its card. */
+.route { text-align:left; background:#e7e9df; overflow:hidden; }
+.route-grid { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:clamp(28px,5vw,80px); align-items:center; }
+.route-copy h2 { color:#16452d; }
+.route-intro { max-width:42ch; margin:14px 0 0; color:#4c4a3c; }
+.route-cards { list-style:none; margin:28px 0 0; padding:0; display:grid; gap:22px; }
+.route-card { background:#fff; border-radius:8px; padding:26px; box-shadow:0 1px 2px #2b2a1a14,0 8px 24px #2b2a1a0f; }
+.route-card small { display:block; line-height:1.2; color:var(--brass); font-weight:700; letter-spacing:.08em; text-transform:uppercase; font-size:.72rem; }
+.route-card h3 { margin:15px 0 4px; }
+.route-card p { margin:0 0 16px; max-width:38ch; }
+.route-card a { display:inline-block; line-height:1.25; color:var(--green); font-weight:600; }
+.route-map { position:relative; }
+.route-map svg { display:block; width:100%; height:auto; aspect-ratio:405/365; border-radius:6px; box-shadow:inset 0 0 0 1px #c9c2a6; }
+.sea-fill { fill:#d9e3dd; }
+.graticule line { stroke:#b9c8c0; stroke-width:.4; stroke-dasharray:2 3; }
+.land { fill:#efe7d1; stroke:#b8ab88; stroke-width:.7; transition:fill .5s ease; }
+.land.chosen { fill:#cfd9b4; }
+.map-place { fill:#2b4935; transition:fill .3s ease; cursor:pointer; outline:none; }
+.map-place:hover .halo, .map-place:focus-visible .halo { stroke:var(--gold); stroke-width:2px; }
+.map-place text { font:600 10.5px Arial,sans-serif; paint-order:stroke; stroke:#f4efe0; stroke-width:3px; }
+.map-place .halo { fill:#f9f5e8; stroke:#9caa8f; stroke-width:1px; transition:stroke .3s ease; }
+.map-place.chosen { fill:#7a520c; }
+.map-place.chosen .halo { stroke:var(--gold); stroke-width:2px; }
+.map-place.base .dot { fill:var(--green); }
+/* Product pictures sit on their places on the map, in place of the dots. */
+.map-icon { position:absolute; left:0; top:0; width:clamp(30px,3.2vw,48px); /* the same size as the map pod */ height:auto; transform:translate(-50%,-50%); cursor:pointer; filter:drop-shadow(1px 3px 2px #38260040); transition:transform .25s ease; display:none; }
+.route-live .map-icon { display:block; }
+.map-icon:hover { transform:translate(-50%,-50%) scale(1.08); }
+.map-icon.icon-wayanad { width:clamp(14px,1.5vw,22px); } /* a single peppercorn reads larger than the rest */
+.route-live .map-place .dot { display:none; }
+.map-pod { position:absolute; left:0; top:0; width:clamp(30px,3.2vw,48px); height:auto; transform:translate(-50%,-50%) rotate(145deg); pointer-events:none; filter:drop-shadow(1px 3px 2px #38260055); display:none; }
+.compass { position:absolute; right:14px; top:12px; width:30px; height:30px; display:grid; place-items:center; border:1px solid #b8ab88; border-radius:50%; font:400 .8rem var(--display); color:var(--brass); background:#f4efe0cc; }
+
+.route-live { min-height:100vh; min-height:100svh; display:flex; align-items:center; padding-block:clamp(24px,5vh,60px); }
+.route-live .route-grid { width:min(1200px,calc(100% - 48px)); }
+.route-live .route-cards { display:grid; gap:0; min-height:190px; }
+/* Each card fits its own content, so the padding above and below is always equal. The list keeps
+   the tallest card's height, so the layout around it does not jump when another place is chosen. */
+.route-live .route-card { grid-area:1/1; align-self:start; opacity:0; visibility:hidden; transform:translateY(14px); transition:opacity .35s ease,transform .45s ease,visibility 0s .45s; }
+.route-live .route-card.is-on { opacity:1; visibility:visible; transform:none; transition:opacity .45s ease .1s,transform .55s ease .1s,visibility 0s; }
+.route-live .map-pod { display:block; visibility:hidden; }
+
+/* Product stories: a sticky stage that match-cuts between forms while the specs scroll. */
+.product-story header { margin-bottom:0; }
+.chapter-jumps { display:flex;gap:18px;flex-wrap:wrap;margin-block:24px;justify-content:center; }
+.chapter-jumps a { border:0;border-bottom:2px solid transparent;padding:6px 0;background:none;color:inherit;text-decoration:none;font-size:1rem; }
+.chapter-jumps [aria-current] { color:var(--green);border-color:var(--gold); }
+.dark .chapter-jumps [aria-current] { color:#e7c375; }
+.story-sequence { display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(35px,7vw,100px);align-items:start;margin-top:30px; }
+.story-stage { position:sticky;top:clamp(75px,15vh,160px);aspect-ratio:4/3;margin:0;overflow:hidden;outline:1px solid var(--gold);outline-offset:5px; }
+.stage-frame { position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity .45s ease,transform .9s cubic-bezier(.2,.7,.2,1); }
+.stage-frame.on { opacity:1;transform:none; }
+.stage-count { position:absolute;z-index:3;right:14px;bottom:12px;padding:3px 9px;font:400 .85rem var(--display);color:#fbf8ef;background:#1c231dc0;border-radius:2px; }
+.caught-pod { position:absolute;width:12.5%;left:64%;top:74.5%;height:auto;transform:translate(-50%,-50%) rotate(180deg);opacity:0;pointer-events:none; }
+.cardamom-story.is-landed .caught-pod { opacity:1; }
+.story-stage .bowl-rim,.scroll-products .product-art .bowl-rim { position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;clip-path:polygon(0 47.3%,9.0% 47.3%,9.6% 53.1%,11.4% 58.7%,14.2% 63.9%,18.1% 68.6%,22.9% 72.7%,28.5% 76.1%,34.7% 78.5%,41.2% 80.0%,48.0% 80.5%,54.8% 80.0%,61.3% 78.5%,67.5% 76.1%,73.1% 72.7%,77.9% 68.6%,81.8% 63.9%,84.6% 58.7%,86.4% 53.1%,87.0% 47.3%,100% 47.3%,100% 100%,0 100%); }
+.scroll-products .product { display:flex;align-items:center;min-height:60vh;margin:0!important;scroll-margin-top:100px;border-top:1px solid var(--line); }
+.scroll-products .product-info > * { transition:opacity .4s ease; }
+.scroll-products .product:not(.is-active) .product-info > :not(.button) { opacity:.4; }
+.scroll-products .product-art { display:none;padding:0; }
+.scroll-products .product-info { width:100%; }
+/* Cardamom on desktop: the section is as tall as its scroll steps, and its contents stay pinned
+   under the catalogue bar while the products swap in place (see PIN_STEP in catalogue.js). */
+.story-pinned { padding-block:0; height:calc(100vh - var(--bar,50px) + var(--steps) * 60vh); }
+.story-pinned > .wrap { position:sticky; top:var(--bar,50px); height:calc(100vh - var(--bar,50px)); padding-top:clamp(40px,6vw,50px); display:flex; flex-direction:column; }
+.story-pinned .story-sequence { align-items:stretch; }
+.story-pinned .story-stage { position:relative; top:auto; max-height:calc(100vh - var(--bar,50px) - 300px); aspect-ratio:4/3; justify-self:end; height:auto; width:min(100%, calc((100vh - var(--bar,50px) - 300px) * 4 / 3)); }
+.story-pinned .scroll-products { display:grid; }
+.story-pinned .scroll-products .product { grid-area:1/1; min-height:0; border-top:0; opacity:0; visibility:hidden; transform:translateY(18px); transition:opacity .2s ease,transform .45s cubic-bezier(.2,.7,.2,1),visibility 0s .45s; }
+.story-pinned .scroll-products .product.is-active { opacity:1; visibility:visible; transform:none; transition:opacity .45s ease .18s,transform .55s cubic-bezier(.2,.7,.2,1) .18s,visibility 0s; }
+.story-single .scroll-products .product { min-height:0; padding-block:clamp(30px,8vh,90px); }
+.product-field { position:relative; display:block; }
+.product-field img { position:absolute; left:8px; top:50%; translate:0 -50%; width:48px; height:36px; object-fit:cover; border-radius:3px; pointer-events:none; }
+#trade-form .product-field.has-image select { min-height:56px; padding-left:68px; color:var(--green); font-weight:bold; }
+
+@media(max-width:767px){
+  .about .pod-waypoint { display:none; }
+  .intro .site-header nav:not([hidden]) { background:var(--paper); margin-inline:-16px; padding-inline:16px; box-shadow:0 12px 20px #0000001a; }
+  .banner { align-items:flex-start; }
+  .banner-copy { padding-block:96px 0; }
+  .banner-copy > div { max-width:none; }
+  .banner :is(h1,h2) { font-size:clamp(36px,10vw,52px); }
+  .banner .lead { margin-block:14px 20px; }
+  .banners-live .banner-rail { left:16px; right:16px; bottom:14px; gap:8px; }
+  .banner-rail a { width:auto; flex:1; }
+  .story-sequence { grid-template-columns: minmax(0,1fr); }
+  .route-grid { grid-template-columns:minmax(0,1fr); gap:18px; }
+  .route-live { padding-block:16px; }
+  .map-place text { font-size:12.5px; }
+  .map-place .halo { r:12.5px; } /* a larger ring so it shows around the smaller pictures */
+  .route-live .route-cards { margin-top:14px; min-height:150px; }
+  .route-card { padding:22px; }
+  .route-card p { margin-bottom:12px; }
+  /* The map fills the same width as the card above, cropped wide and short (see VIEW_PHONE). */
+  .route-live .route-map svg { aspect-ratio:360/290; width:100%; }
+  .route-live .map-icon, .route-live .map-pod { width:38px; }
+  .route-live .map-icon.icon-wayanad { width:18px; }
+  .route-live .compass { width:26px; height:26px; right:10px; top:10px; }
+  .story-stage { display:none; }
+  .scroll-products .product { display:grid;min-height:0;gap:18px;padding-block:28px; }
+  .scroll-products .product:not(.is-active) .product-info > * { opacity:1; }
+  .scroll-products .product-art { display:block; }
+  .chapter-jumps { gap:16px; }
+}
+@media(prefers-reduced-motion:reduce){
+  .caught-pod { opacity:1; }
+  .rim-pod { display:none; }
+  .scroll-products .product:not(.is-active) .product-info > * { opacity:1; }
+}
+/* Desktop: the trade enquiry section and the footer fill the screen together, so the last scroll
+   stop shows just the two of them (the footer is 101px tall). */
+@media(min-width:768px){
+  .trade { min-height:calc(100vh - 101px); display:grid; align-content:center; }
+}
+
+/* ---- Motion layer. Every animation below is switched off by the reduced-motion rules. ---- */
+@keyframes fade-in { from { opacity:0; } }
+@keyframes ring-pop { from { transform:scale(0); } }
+@keyframes drop-in { from { opacity:0; translate:0 -16px; } }
+@keyframes rise-in { from { opacity:0; translate:0 10px; } }
+/* Sourcing map entrance: states, then rings one by one, then the pictures drop onto them. */
+.map-in .land { animation:fade-in .6s ease backwards; }
+.map-in .map-place .halo { transform-box:fill-box; transform-origin:center; animation:ring-pop .45s cubic-bezier(.3,1.5,.5,1) backwards; animation-delay:calc(.3s + var(--d) * .12s); }
+.map-in .map-place text { animation:fade-in .4s ease backwards; animation-delay:calc(.45s + var(--d) * .12s); }
+.map-in .map-icon { animation:drop-in .5s cubic-bezier(.2,.8,.2,1) backwards; animation-delay:calc(.55s + var(--d) * .12s); }
+/* Sliding gold underlines: the category bar and each section's product tabs. */
+.catalogue-nav nav, .chapter-jumps { position:relative; }
+.catalogue-nav nav.has-ink a[aria-current] { text-decoration:none; }
+.chapter-jumps.has-ink [aria-current] { border-color:transparent; }
+.catalogue-nav nav::after, .chapter-jumps::after { content:""; position:absolute; left:0; height:2px; width:var(--ink-w,0); translate:var(--ink-x,0) 0; background:var(--gold); opacity:0; pointer-events:none; transition:translate .45s cubic-bezier(.65,0,.35,1), width .45s cubic-bezier(.65,0,.35,1), opacity .3s; }
+.catalogue-nav nav::after { bottom:8px; }
+.chapter-jumps::after { bottom:0; }
+.catalogue-nav nav.has-ink::after, .chapter-jumps.has-ink::after { opacity:1; }
+.dark .chapter-jumps::after { background:#e7c375; }
+/* Pinned catalogue: the new picture wipes in over the old one in the scroll direction, and the
+   old one stays underneath until the wipe is done. */
+@keyframes wipe-down { from { clip-path:inset(100% 0 0 0); } to { clip-path:inset(0); } }
+@keyframes wipe-up { from { clip-path:inset(0 0 100% 0); } to { clip-path:inset(0); } }
+.story-pinned .stage-frame { transition:opacity 0s .8s, transform .9s cubic-bezier(.2,.7,.2,1); }
+.story-pinned .stage-frame.on { z-index:1; transition:opacity 0s, transform .9s cubic-bezier(.2,.7,.2,1); }
+.story-pinned[data-dir=down] .stage-frame.on { animation:wipe-down .8s cubic-bezier(.65,0,.35,1); }
+.story-pinned[data-dir=up] .stage-frame.on { animation:wipe-up .8s cubic-bezier(.65,0,.35,1); }
+.story-stage .caught-pod, .story-stage .bowl-rim { z-index:2; }
+/* The outgoing text leaves the way the page is going; the new one arrives line by line. */
+.story-pinned[data-dir=down] .scroll-products .product:not(.is-active) { transform:translateY(-18px); }
+.story-pinned[data-dir] .product.is-active .product-info > * { animation:rise-in .5s cubic-bezier(.2,.7,.2,1) backwards; }
+.story-pinned[data-dir] .product.is-active .product-info > :nth-child(2) { animation-delay:.16s; }
+.story-pinned[data-dir] .product.is-active .product-info > :nth-child(3) { animation-delay:.22s; }
+.story-pinned[data-dir] .product.is-active .product-info > :nth-child(4) { animation-delay:.28s; }
+.story-pinned[data-dir] .product.is-active .product-info > :nth-child(5) { animation-delay:.34s; }
+.story-pinned[data-dir] .product.is-active .product-info > :first-child { animation-delay:.1s; }
+.story-pinned[data-dir] .stage-count { animation:rise-in .4s cubic-bezier(.2,.7,.2,1) .25s backwards; }
+/* Trade form: the chosen product's picture pops in, labels light up on focus, filled required
+   fields get a check, rejected ones shake, and the button confirms that WhatsApp is opening. */
+@keyframes pop-in { from { opacity:0; scale:.6; } }
+@keyframes shake { 20%,60% { translate:-6px 0; } 40%,80% { translate:6px 0; } }
+.product-field img { animation:pop-in .35s cubic-bezier(.3,1.4,.5,1); }
+#trade-form label { transition:color .2s; }
+#trade-form label:focus-within { color:var(--green); }
+#trade-form :is(input,select,textarea) { transition:border-color .2s; }
+#trade-form :is(input,select):user-invalid { border-color:#b3261e; }
+#trade-form input[required]:user-valid { padding-right:38px; background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='%23006b32' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center / 16px; }
+#trade-form .shake :is(input,select,textarea) { animation:shake .4s ease; }
+#trade-form [type=submit] { position:relative; }
+#trade-form [type=submit][data-state=sent] { color:transparent; }
+#trade-form [type=submit][data-state=sent]::after { content:"Opening WhatsApp…"; position:absolute; inset:0; display:grid; place-items:center; color:#fff; animation:rise-in .3s ease; }
+/* Buttons press in slightly. */
+.button { transition:background .2s, transform .15s; }
+.button:active { transform:translateY(1px) scale(.98); }
+/* The landed pod and bowl rim sit inside .image-frame on phones; keep the frame's
+   "fill the frame at 4:3" image rule from stretching them. */
+.image-frame .caught-pod { width:12.5%; height:auto; aspect-ratio:auto; }
+.image-frame .bowl-rim { aspect-ratio:auto; }
+@media(max-width:767px){
+  /* The moringa capsule picture is wide and short; at 38px it shrank to a 14px smudge. */
+  .route-live .map-icon.icon-tamil-nadu { width:13.3%; }
+}
+@media(max-width:767px){
+  /* Phones: the photo fills the space left under the text instead of a fixed share of the
+     screen, so on short phones it never slides under the buttons. Its faded top edge may tuck
+     slightly under the text. */
+  .banner { flex-direction:column; align-items:stretch; }
+  .banner-copy { padding-bottom:0; }
+}
+@media(max-width:767px) and (max-height:720px){
+  .banner-copy { padding-top:82px; }
+  .banner :is(h1,h2) { font-size:clamp(32px,9.4vw,44px); }
+  .banner .lead { font-size:.95rem; margin-block:10px 16px; }
+  .banner .actions { gap:8px 18px; }
+  .banner .button { min-height:44px; }
+}
+@media(min-width:768px) and (max-height:600px){
+  /* Short, wide screens (phones turned sideways): a compact banner that fits under the header. */
+  .banner { align-items:flex-start; }
+  .banner-copy { padding-block:90px 40px; }
+  .banner .eyebrow { margin-bottom:8px; }
+  .banner :is(h1,h2) { font-size:30px; }
+  .banner-copy > div { max-width:min(56%,520px); }
+  .banner .lead { font-size:.92rem; margin-block:8px 12px; max-width:none; }
+  .banner .lead { font-size:.95rem; margin-block:10px 14px; }
+  .banner .button { min-height:42px; }
+}
+/* Back-to-top: a round green button in the bottom-right corner, hidden on the banners. */
+.to-top { position:fixed; right:clamp(16px,2.5vw,32px); bottom:clamp(16px,2.5vw,32px); z-index:20; width:50px; height:50px; display:grid; place-items:center; border-radius:50%; background:var(--green); color:#fff; box-shadow:0 6px 18px #0f2a1a40, 0 0 0 2px #fbf8ef80; opacity:0; visibility:hidden; transform:translateY(14px) scale(.85); transition:opacity .3s ease, transform .35s cubic-bezier(.2,.8,.2,1), visibility 0s .35s, background .2s; }
+.to-top.is-shown { opacity:1; visibility:visible; transform:none; transition:opacity .3s ease, transform .35s cubic-bezier(.2,.8,.2,1), visibility 0s, background .2s; }
+.to-top svg { width:22px; height:22px; transition:transform .2s ease; }
+.to-top:hover { background:#004920; }
+.to-top:hover svg { transform:translateY(-2px); }
+.to-top:active { transform:scale(.94); }
+@media(max-width:767px){ .to-top { width:46px; height:46px; } }
+@media(min-width:768px) and (max-width:1100px) and (orientation:portrait){
+  /* Portrait tablets: like phones, the text sits above the photo instead of on top of it. */
+  .banner { flex-direction:column; align-items:stretch; }
+  .banner-copy { padding-block:120px 0; }
+  .banner-copy > div { max-width:min(100%,640px); }
+  .banner :is(h1,h2) { font-size:clamp(52px,7vw,72px); }
+}
+/* Button hover: a brand-colour fill slides in from the left and slides out to the right when the
+   pointer leaves. Brass behind white text on green buttons; gold behind dark text on the light
+   buttons of the dark sections. Only on devices that really hover (not after a tap). */
+.button { position:relative; isolation:isolate; overflow:hidden; }
+.button::before { content:""; position:absolute; inset:0; z-index:-1; background:var(--brass); transform:scaleX(0); transform-origin:right; transition:transform .45s cubic-bezier(.65,0,.35,1); pointer-events:none; }
+.dark .button::before { background:var(--gold); }
+@media(hover:hover){
+  .button:hover { background:var(--green); }
+  .dark .button:hover { background:var(--paper); color:var(--ink); }
+  .button:hover::before, .button:focus-visible::before { transform:scaleX(1); transform-origin:left; }
+}
+
+@media (prefers-reduced-motion:reduce) { .route-live .map-pod {visibility:visible;} .route-live .map-icon,.route-live .map-place,.route-live .land {opacity:1;} }
+
+@media (max-width:1100px) and (orientation:portrait) {
+  .banner-media { position:relative; inset:auto; order:2; flex:1; min-height:130px; margin-top:12px; }
+  .banner-photo { position:absolute; inset:0; object-position:92% 60%; }
+
+}
+
+@media(max-width:767px){
+  /* Phones (as set up this afternoon): the text sits on top and the photo fills the space left
+     below it, its top and bottom edges fading into the banner colour. */
+  .banner-media { order:2; position:relative; inset:auto; flex:1; min-height:130px; height:auto; margin:-28px 0 44px; -webkit-mask-image:linear-gradient(transparent,#000 18%,#000 86%,transparent); mask-image:linear-gradient(transparent,#000 18%,#000 86%,transparent); }
+  .banner-photo { position:absolute; inset:0; object-position:94% 60%; }
+  /* The header fades from the banner colour at the top to clear at its bottom edge. */
+  .intro .site-header { background:linear-gradient(#e2b687, #e2b68700); }
+}
+
+/* Banner progress: bars of banners already passed are full; the current banner's bar fills slowly
+   while it is shown, hinting there is more to scroll. It never advances the banners itself. */
+@property --time { syntax:'<number>'; inherits:false; initial-value:0; }
+.banner-rail i b { transform:scaleX(max(var(--fill,0), var(--time))); }
+.banner-rail a[aria-current] b { animation:rail-time 6s linear forwards; }
+@keyframes rail-time { to { --time:1; } }
+@media(prefers-reduced-motion:reduce){ .banner-rail a[aria-current] b { animation:none; --time:1; } }
+
+/* Colour wash: a faint tint per product over each banner, under the text. */
+.banner::after { content:""; position:absolute; inset:0; z-index:1; pointer-events:none; background:var(--wash, transparent); }
+.banner-pepper { --wash:#b4642814; }
+.banner-moringa { --wash:#6e963c17; }
+.banner-cardamom { --wash:#8c963c0f; }
+
+
+/* Desktop: a larger top-bar logo (phones keep 145px). */
+@media(min-width:768px){ .nav img { width:170px; } }
+
+/* Phone menu: an edge-to-edge panel in the banner beige, carrying the same faint colour wash as
+   the banner currently shown (warmer on pepper, greener on moringa). */
+.intro { --menu-wash:transparent; }
+.intro:has(.banner-rail a[href="#banner-moringa"][aria-current]) { --menu-wash:#6e963c17; }
+.intro:has(.banner-rail a[href="#banner-pepper"][aria-current]) { --menu-wash:#b4642814; }
+.intro:has(.banner-rail a[href="#banner-cardamom"][aria-current]) { --menu-wash:#8c963c0f; }
+@media(max-width:767px){
+  .intro .site-header nav:not([hidden]) { background:linear-gradient(var(--menu-wash),var(--menu-wash)), linear-gradient(#ecc89f,#e4ba8c); width:100vw; margin-inline:calc(50% - 50vw); padding-inline:max(16px, calc(50vw - 50% + 4px)); border-bottom:2px solid #c28c1766; box-shadow:0 14px 24px #5a3c1633; }
+}
+
+/* The pinned banners clip their edges and can never be nudged sideways (focus or scrollIntoView). */
+.banners-live { overflow:clip; }
+
+/* Sourcing map rings.
+   - Chosen place: a gold arc draws clockwise around its ring; the last chosen arc fades away.
+   - Chosen place: a thin ripple spreads out from the ring, then again every few seconds.
+   - Unchosen places breathe gently, out of step, inviting a tap.
+   - Coimbatore, the hub: a slowly turning dashed ring, and a green pulse when it is chosen
+     and once as the map first appears.
+   - Hover (mouse): the ring grows and the picture lifts with a deeper shadow. */
+.map-place :is(.halo,.arc,.ripple,.hub-ring) { transform-box:fill-box; transform-origin:center; }
+.map-place.chosen .halo { stroke:#9caa8f; stroke-width:1px; }
+.map-place .arc { fill:none; stroke:var(--gold); stroke-width:2px; stroke-linecap:round; stroke-dasharray:100; stroke-dashoffset:100; rotate:-90deg; opacity:0; pointer-events:none; transition:opacity .35s ease, stroke-dashoffset 0s .35s, r .25s ease; }
+.map-place.chosen .arc { opacity:1; stroke-dashoffset:0; transition:opacity .1s, stroke-dashoffset .6s cubic-bezier(.65,0,.35,1), r .25s ease; }
+.map-place .ripple { fill:none; stroke:var(--gold); stroke-width:1.5px; opacity:0; pointer-events:none; }
+.map-place.chosen .ripple { animation:map-ripple 4.5s ease-out .45s infinite; }
+.map-place.base .ripple { stroke:var(--green); }
+@keyframes map-ripple { 0% { opacity:.8; scale:1; } 35%,100% { opacity:0; scale:2.2; } }
+.route-live .map-place:not(.chosen) .halo { animation:map-breathe 3.4s ease-in-out infinite; animation-delay:calc(var(--d) * .7s); }
+.map-in .map-place:not(.chosen) .halo { animation:ring-pop .45s cubic-bezier(.3,1.5,.5,1) backwards, map-breathe 3.4s ease-in-out infinite; animation-delay:calc(.3s + var(--d) * .12s), calc(1.4s + var(--d) * .7s); }
+@keyframes map-breathe { 50% { scale:1.08; } }
+.map-place .hub-ring { fill:none; stroke:var(--green); stroke-width:1px; stroke-dasharray:3 3; opacity:.55; pointer-events:none; animation:hub-spin 40s linear infinite; }
+@keyframes hub-spin { to { rotate:360deg; } }
+.map-place.base.chosen .hub-ring { animation:hub-spin 40s linear infinite, hub-pulse 1s ease-out .3s; }
+@keyframes hub-pulse { 0% { scale:1; opacity:.55; stroke-width:1px; } 30% { scale:1.18; opacity:1; stroke-width:2px; } 100% { scale:1; opacity:.55; stroke-width:1px; } }
+.map-in .map-place.base:not(.chosen) .ripple { animation:map-ripple 3s ease-out 1.3s 1; }
+.map-place .halo { transition:stroke .3s ease, r .25s ease; }
+.map-icon { transition:transform .25s ease, filter .25s ease; }
+.map-icon:hover { transform:translate(-50%,-50%); }
+@media(hover:hover){
+  .map-place.is-hover :is(.halo,.arc) { r:11.5px; }
+  .map-place.is-hover .halo { stroke:var(--gold); }
+  .map-icon.is-hover { transform:translate(-50%,-60%) scale(1.08); filter:drop-shadow(2px 8px 5px #38260050); }
+}
+@media(max-width:767px){
+  .map-place :is(.arc,.ripple) { r:12.5px; }
+  .map-place .hub-ring { r:17.5px; }
+}
+@media(prefers-reduced-motion:reduce){
+  .map-place :is(.halo,.ripple,.hub-ring) { animation:none !important; }
+}
+
+/* Phones draw the capsule wider (13.3% of the map), so its label sits further out there. */
+@media(max-width:767px){ .map-place[data-stop="2"] text { transform:translateX(6px); } }
+
+/* Phones: smaller cardamom pod (on Idukki) and moringa capsule, so they sit inside their rings. */
+@media(max-width:767px){
+  .route-live .map-pod { width:30px; }
+  .route-live .map-icon.icon-tamil-nadu { width:10.5%; }
+}

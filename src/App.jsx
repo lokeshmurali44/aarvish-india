@@ -1,0 +1,95 @@
+import React, {useEffect,useState} from 'react';
+import {Origin} from './Origin.jsx';
+import {categories} from './site.js';
+import {Catalogue,imageSource,productImage} from './catalogue.js';
+function submitEnquiry(event) {
+  event.preventDefault();
+  const fields = new FormData(event.currentTarget);
+  const value = key => String(fields.get(key)).trim();
+  const lines = [
+    'Hello Aarvish India, I would like to request bulk pricing.',
+    'Name: ' + value('buyer'),
+    value('company') && 'Company: ' + value('company'),
+    'Product: ' + value('product'),
+    'Estimated quantity: ' + value('quantity'),
+    'Delivery destination: ' + value('destination'),
+    value('notes') && 'Additional details: ' + value('notes')
+  ];
+  const body = encodeURIComponent(lines.filter(Boolean).join('\r\n'));
+  window.open('https://wa.me/919566933044?text=' + body, '_blank', 'noopener');
+  // The button confirms for a moment that WhatsApp is opening.
+  const button = event.currentTarget.querySelector('[type=submit]');
+  button.dataset.state = 'sent';
+  setTimeout(() => delete button.dataset.state, 2600);
+} 
+// Each banner heading is three set lines, the same on phones and desktop.
+// The inner span lets each line rise out of its own mask.
+const lines = title => title.map(l => <span key={l} className="line"><span>{l}</span></span>);
+// Hero banners, shown in this order. The last one hands the pod over to the scroll journey.
+const banners = [
+  {id:'nutrition', label:'Nutrition', alt:'Breakfast porridge in a terracotta bowl beside a brass bowl of multigrain nutrition mix', title:['Nourishing','blends, ready','for bulk'], lead:'Premium Nutrition Mix of grains, millets, pulses and nuts, packed in 5 to 25 kg sizes.', href:'#nutrition', cta:'Explore nutrition'},
+  {id:'moringa', label:'Moringa', alt:'Moringa powder in a stoneware bowl beside fresh moringa leaves and green capsules in a brass dish', title:['Moringa','grown in','Tamil Nadu'], lead:'Shade-dried moringa powder and vegan HPMC capsules for bulk trade.', href:'#moringa', cta:'Explore moringa'},
+  {id:'pepper', label:'Pepper', alt:'Black peppercorns in a stone bowl beside a fresh green pepper spike and white peppercorns in a brass dish', title:['Black gold','from Idukki','& Wayanad'], lead:'Black pepper MG 1, whole white pepper and green peppercorns in brine from Idukki and Wayanad.', href:'#pepper', cta:'Explore pepper'},
+  {id:'cardamom', label:'Cardamom', alt:'Green cardamom in an engraved brass urli on an ivory tabletop', lead:'Explore cardamom, pepper, moringa and nutrition products for bulk trade.', href:'#products', cta:'Explore products'}
+];
+function Banners() {
+  return <section className="banners" aria-label="Featured products">
+    {banners.map((b,i)=><article key={b.id} id={'banner-'+b.id} className={'banner banner-'+b.id}>
+      <div className="banner-media">
+        <img className="banner-photo" src={imageSource('hero-'+b.id+'.jpg')} width="1672" height="941" alt={b.alt} fetchPriority={i===0?'high':undefined}/>
+        {b.id==='cardamom' && <img className="rim-pod" src={imageSource('travel-pod.png')} alt="" aria-hidden="true"/>}
+      </div>
+      <div className="wrap banner-copy"><div>
+        <p className="eyebrow">{String(i+1).padStart(2,'0')} · {b.label}</p>
+        {b.title ? <h2>{lines(b.title)}</h2> : <h1>{lines(['Indian spices', '& superfoods', 'for trade'])}</h1>}
+        <p className="lead">{b.lead}</p>
+        <div className="actions"><a className="button" href={b.href}>{b.cta}</a><a className="text-link" href="#contact">Trade enquiry ↗</a></div>
+      </div></div>
+    </article>)}
+    <i className="wipe-edge" aria-hidden="true"/>
+    <nav className="banner-rail" aria-label="Featured product banners">{banners.map((b,i)=><a key={b.id} href={'#banner-'+b.id} aria-label={(i+1)+' of '+banners.length+': '+b.label}><i><b/></i></a>)}</nav>
+  </section>;
+}
+export function App({onReady,animateProduct}) {
+  const [ready,setReady]=useState(false);
+  const [enquiryProduct,setEnquiryProduct]=useState('');
+  useEffect(()=>setReady(true),[]);
+  useEffect(()=>{if(ready) return onReady?.();},[ready,onReady]);
+  return <>
+<a className="skip" href="#main">Skip to content</a>
+<div className="intro">
+<header className="site-header"><div className="wrap nav"><a href="#" aria-label="Aarvish India home"><img className="nav-logo" width="149" height="52" src={imageSource("logo-nav.png")} alt="Aarvish India"/></a><button hidden id="menu-toggle" aria-controls="main-nav" aria-expanded="false" aria-label="Navigation menu"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path className="hamburger" d="M3 6h18M3 12h18M3 18h18"/><path className="close-menu" d="m5 5 14 14M19 5 5 19"/></svg></button><nav id="main-nav" aria-label="Main navigation"><a href="#products">Products</a><a href="#about">About us</a><a href="#origin">Sourcing</a><a className="button" href="#contact">Trade enquiry ↗</a></nav></div></header>
+<Banners/>
+</div>
+<main id="main" onClick={event=>{const link=event.target.closest('[data-enquiry]');if(link)setEnquiryProduct(link.dataset.enquiry);}}>
+<img className="travelling-pod" src={imageSource("travel-pod.png")} alt="" aria-hidden="true"/>
+<section id="about" className="chapter about"><div className="wrap chapter-layout">
+<header><p className="eyebrow">About us</p><h2>Meet Aarvish India</h2><i className="pod-waypoint" aria-hidden="true"/></header>
+<div><p>From our base in Coimbatore, we offer Indian spices and superfoods for bulk trade.</p><p>Explore whole spices, ground ingredients and nutrition blends. Compare their specifications, then speak with us about quantities, packaging and delivery.</p></div></div></section>
+<Origin/>
+{/* The category bar sticks only while the catalogue sections are on screen. */}
+<div className="catalogue">
+<div className="catalogue-nav" id="products"><nav className="wrap" aria-label="Product categories">{categories.map(([id,name])=><a key={id} href={'#'+id}>{name}</a>)}</nav></div>
+<Catalogue interactive={ready} onChange={animateProduct}/>
+</div>
+<section id="contact" className="chapter trade"><div className="wrap chapter-layout">
+<header><p className="eyebrow">Trade enquiries</p><h2>Request bulk pricing</h2><p>Tell us what you need and where it will be delivered. Submit the form to review and send your enquiry on WhatsApp.</p>
+<div className="contact-icons">
+<a href="https://wa.me/919566933044" target="_blank" rel="noopener" aria-label="Contact Aarvish India on WhatsApp" title="WhatsApp"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5A11.85 11.85 0 0 0 1.9 17.8L.2 24l6.35-1.66A11.84 11.84 0 0 0 24 11.87c0-3.16-1.24-6.14-3.5-8.37ZM12.1 21.7a9.8 9.8 0 0 1-5-1.37l-.36-.22-3.77.99 1-3.68-.24-.38a9.8 9.8 0 1 1 8.37 4.66Zm5.4-7.36c-.3-.15-1.76-.87-2.03-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.18.2-.35.22-.65.07-1.77-.88-2.96-1.57-4.14-3.57-.31-.53.31-.49.89-1.65.1-.2.05-.37-.03-.52-.07-.15-.67-1.62-.91-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.48 1.88.81 2.62.88 3.56.74.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.42-.07-.12-.27-.19-.57-.34Z"/></svg></a>
+<a href="mailto:aarvishindia@gmail.com" aria-label="Email Aarvish India" title="Email"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path fillRule="evenodd" d="M3 4h18a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm.6 3.1 8.4 6.2 8.4-6.2-.9-1.2-7.5 5.5-7.5-5.5Z"/></svg></a>
+</div></header>
+<form id="trade-form" hidden={!ready} onSubmit={submitEnquiry}>
+<label>Your name<input name="buyer" autoComplete="name" required maxLength="100"/></label>
+<label>Company (optional)<input name="company" autoComplete="organization" maxLength="120"/></label>
+<label className="wide">Product<span className={'product-field'+(productImage(enquiryProduct)?' has-image':'')}>{/* The chosen product's picture sits inside the field, beside its name. */}{productImage(enquiryProduct) && <img key={enquiryProduct} width="48" height="36" src={imageSource(productImage(enquiryProduct))} alt=""/>}<select required name="product" value={enquiryProduct} onChange={e=>setEnquiryProduct(e.target.value)}><option value="">Select a product</option>{categories.flatMap(category=>category[3].map(([name])=><option key={name}>{name}</option>))}<option>Multiple products / general enquiry</option></select></span></label>
+<label>Estimated quantity<input name="quantity" placeholder="e.g. 25 kg" required maxLength="80"/></label>
+<label>Delivery destination<input name="destination" placeholder="City and country" required maxLength="140"/></label>
+<label className="wide">Additional details (optional)<textarea name="notes" rows="3" maxLength="800" placeholder="Packaging, documentation or other requirements"></textarea></label>
+<div className="wide"><button className="button" type="submit">Submit the form</button></div>
+</form><noscript><p><a href="mailto:aarvishindia@gmail.com">Email Aarvish India</a> or <a href="https://wa.me/919566933044">enquire on WhatsApp</a>.</p></noscript></div></section>
+</main>
+<footer className="wrap"><a href="#" aria-label="Aarvish India home"><img width="145" height="52" src={imageSource("logo.svg")} alt="Aarvish India"/></a><span>Coimbatore, Tamil Nadu, India</span></footer>
+{/* Round back-to-top button: shown once the banners are behind the visitor (main.js). */}
+<a className="to-top" href="#" aria-label="Back to top" title="Back to top"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></a>
+</>;
+}

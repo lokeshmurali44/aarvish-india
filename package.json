@@ -1,0 +1,21 @@
+{
+  "name": "aarvish-india",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node generate.mjs && vite build && node make-standalone.mjs",
+    "preview": "vite preview",
+    "catalogue": "node generate.mjs"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "gsap": "3.15.1"
+  },
+  "devDependencies": {
+    "vite": "^7.0.0",
+    "tailwindcss": "^4.0.0",
+    "@tailwindcss/vite": "^4.0.0"
+  }
+}
