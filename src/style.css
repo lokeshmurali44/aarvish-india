@@ -448,3 +448,7 @@ main { position:relative; }
   .banner :is(h1,h2) .line-phone { display:block; width:auto; white-space:normal; }
   .banner :is(h1,h2) { font-size:34px; line-height:40px; }
 }
+
+/* While the scroll steps are in charge (steps.js), the browser doesn't scroll the page itself on
+   touch, and the page doesn't bounce or pull to refresh at its ends. Pinch zoom stays where supported. */
+html.steps-hold { touch-action:none; touch-action:pinch-zoom; overscroll-behavior:none; }

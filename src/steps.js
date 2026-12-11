@@ -83,7 +83,7 @@ export function stepThrough(trigger, steps, {landing, exitDown, exitUp, slow} = 
   let queued = 0;
   const go = (target, gentle = false) => {
     // A step replaces any exit still under way (its tween is overwritten and never completes).
-    if (leaving) {leaving = false; observer.enable();}
+    if (leaving) {leaving = false; take();}
     moving = true;
     scrollTween(target, gentle ? SLOW_SECONDS : STEP_SECONDS, gentle ? 'sine.inOut' : 'power2.inOut', () => {
       moving = false;
@@ -92,7 +92,7 @@ export function stepThrough(trigger, steps, {landing, exitDown, exitUp, slow} = 
   };
   // Leaving the section: from the last banner this tips the pod off the rim.
   const leave = target => {
-    observer.disable(); leaving = true; queued = 0;
+    release(); leaving = true; queued = 0;
     const duration = gsap.utils.clamp(.6, 1.1, Math.abs(target - scrollY) / 800);
     scrollTween(target, duration, 'power2.inOut', () => {leaving = false;});
   };
@@ -122,6 +122,26 @@ export function stepThrough(trigger, steps, {landing, exitDown, exitUp, slow} = 
     onUp: () => step(1), onDown: () => step(-1)
   });
   observer.disable();
+  // iPhones (Safari, and Chrome, which uses Safari's engine there) decide at the start of a touch
+  // whether the browser scrolls the page; cancelling touch moves later doesn't stop it, so the
+  // browser and the steps both move the page. While the steps are in charge the page is marked
+  // steps-hold, whose CSS (touch-action:none) keeps the browser from scrolling from the first touch.
+  // Turning it on also stops any glide the browser's own scroll was still making.
+  const root = document.documentElement;
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  let nativeAt = -Infinity;
+  const take = () => {
+    observer.enable();
+    root.classList.add('steps-hold');
+    // A glide still under way (a flick from the footer back up) is halted by briefly turning
+    // off page scrolling, so it doesn't fight the step to the nearest stop.
+    if (coarse && (touching || performance.now() - nativeAt < 120)) {
+      const y = scrollY;
+      root.style.overflow = 'hidden';
+      requestAnimationFrame(() => {root.style.overflow = ''; window.scrollTo({top: y, behavior: 'instant'});});
+    }
+  };
+  const release = () => {observer.disable(); root.classList.remove('steps-hold');};
 
   // The back-to-top button sets data-jumping on <html> while it scrolls the page up.
   const jumping = () => document.documentElement.dataset.jumping !== undefined;
@@ -138,15 +158,16 @@ export function stepThrough(trigger, steps, {landing, exitDown, exitUp, slow} = 
   };
   // Only take over input while the section is pinned.
   const watch = () => {
-    if (jumping()) {if (observer.isEnabled && !moving) observer.disable(); return;}
+    if (!moving && !leaving) nativeAt = performance.now();
+    if (jumping()) {if (observer.isEnabled && !moving) release(); return;}
     const list = stops();
     const inside = scrollY >= list[0] - 1 && scrollY <= list[list.length - 1] + 1;
     if (inside && !observer.isEnabled && !leaving) {
-      observer.enable();
+      take();
       // A swipe or momentum that carried the page in doesn't count as a step; settle on the nearest one.
       if (touching || performance.now() - lastWheel < QUIET_MS) stepAt = performance.now();
       settle();
-    } else if (!inside && observer.isEnabled && !moving) observer.disable();
+    } else if (!inside && observer.isEnabled && !moving) release();
   };
   addEventListener('scroll', watch, {passive: true});
   ScrollTrigger.addEventListener('refresh', watch);
@@ -158,7 +179,7 @@ export function stepThrough(trigger, steps, {landing, exitDown, exitUp, slow} = 
     kill() {
       removeEventListener('catalogue-navigation',cancelForLink);
       gsap.killTweensOf(scroller);
-      observer.kill();
+      observer.kill(); root.classList.remove('steps-hold');
       removeEventListener('wheel', onWheel, {capture: true});
       removeEventListener('touchstart', onTouch, {capture: true});
       removeEventListener('touchend', onTouchEnd, {capture: true});
