@@ -31,7 +31,7 @@ function docBox(el) {
 // landing: the stops after the last banner (About us on the viewport bottom, the map, the catalogue
 // at the top of the viewport, each catalogue product, then trade enquiries). exitDown: where the scroll after the
 // last stop lands.
-function buildBanners(mobile, {landing, exitDown, slow}) {
+function buildBanners(mobile, {landing, exitDown, slow, covered}) {
   const intro = document.querySelector('.intro');
   const banners = gsap.utils.toArray('.banner');
   const rail = gsap.utils.toArray('.banner-rail a');
@@ -81,7 +81,7 @@ function buildBanners(mobile, {landing, exitDown, slow}) {
     pin: true, scrub: .25, animation: timeline
   });
   // One wheel notch, trackpad swipe or touch swipe moves one step.
-  const stepper = stepThrough(trigger, last + 1, {landing, exitDown, slow});
+  const stepper = stepThrough(trigger, last + 1, {landing, exitDown, slow, covered});
   const jump = event => {
     event.preventDefault();
     const i = rail.indexOf(event.currentTarget);
@@ -289,7 +289,9 @@ export function startJourney() {
       exitDown: () => enquiryStop() + Math.min(innerHeight * .15, 120),
       // Desktop: the step between the map and the catalogue is slower, so the eye can follow the
       // cardamom pod flying from Idukki into the product bowl.
-      slow: () => (!mobile && route ? [route.top()] : [])
+      slow: () => (!mobile && route ? [route.top()] : []),
+      // From the catalogue on, the sticky catalogue bar covers the top of the screen.
+      covered: y => (route && y >= route.bottom() - 2 ? bar.offsetHeight : 0)
     });
     heroTrigger = banners.trigger;
 

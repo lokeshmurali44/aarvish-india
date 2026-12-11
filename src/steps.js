@@ -10,6 +10,9 @@ const QUIET_MS = 180;
 const STEP_SECONDS = .6;
 // Slow steps (see the slow option) take longer, with a softer ease.
 const SLOW_SECONDS = 1.1;
+// Two stops further apart than the visible screen have something taller than the screen between
+// them; each swipe then moves this share of the visible screen until the rest fits.
+const PAGE = .75;
 
 // While a pinned section is on screen, each wheel notch, trackpad swipe or touch swipe moves
 // exactly one step, up or down. Past the first or last step the same gesture carries the page out.
@@ -18,7 +21,21 @@ const SLOW_SECONDS = 1.1;
 //   exitDown - where the gesture after the last stop lands
 //   exitUp   - where the gesture before the first step lands
 //   slow     - stops whose step to the next stop (and back) is slow, as a list
-export function stepThrough(trigger, steps, {landing, exitDown, exitUp, slow} = {}) {
+//   covered  - (scroll position) => pixels at the top of the screen hidden by a sticky bar there
+export function stepThrough(trigger, steps, {landing, exitDown, exitUp, slow, covered} = {}) {
+  // How much of the screen shows the page at a scroll position, and the most two stops can be apart
+  // with everything between them fitting on the screen (a few pixels of slack).
+  const visible = y => innerHeight - (covered ? covered(y) : 0);
+  const tall = y => visible(y) + 4;
+  // Whether anything worth reading (text, a picture, a form field, a button) lies in a band of
+  // the page, given as document positions; empty padding there can be skipped.
+  const CONTENT = 'main :is(p,li,dt,dd,h1,h2,h3,h4,img,input,textarea,select,button,summary,label,figcaption,a)';
+  const contentIn = (top, bottom) => [...document.querySelectorAll(CONTENT)].some(el => {
+    const box = el.getBoundingClientRect();
+    if (!box.height || !box.width || el.closest('nav')) return false;
+    const y = box.top + scrollY;
+    return y < bottom - 4 && y + box.height > top + 4;
+  });
   const last = steps - 1;
   const at = i => trigger.start + (trigger.end - trigger.start) * i / last;
   const stops = () => {
@@ -101,7 +118,11 @@ export function stepThrough(trigger, steps, {landing, exitDown, exitUp, slow} = 
     if (gestureAt <= stepAt || leaving) return;
     if (moving) {queued = Math.sign(queued) === direction ? gsap.utils.clamp(-2, 2, queued + direction) : direction; stepAt = performance.now(); return;}
     stepAt = performance.now();
-    const list = stops(), next = nearest() + direction, end = list[list.length - 1];
+    const list = stops(), y = scrollY, end = list[list.length - 1];
+    // The next stop in the swipe's direction, from where the page is now (it may rest between
+    // stops, part way through something taller than the screen).
+    let next = direction > 0 ? list.findIndex(s => s > y + 2) : list.findLastIndex(s => s < y - 2);
+    if (next === -1) next = direction > 0 ? list.length : -1;
     const down = exitDown && exitDown();
     // At the bottom of the page there is nothing further to scroll to.
     if (next >= list.length && end >= document.documentElement.scrollHeight - innerHeight - 1) return;
@@ -111,8 +132,18 @@ export function stepThrough(trigger, steps, {landing, exitDown, exitUp, slow} = 
       if (Number.isFinite(up)) return leave(Math.min(trigger.start - 2, up));
       return trigger.start > 4 ? leave(Math.max(0, trigger.start - innerHeight * .4)) : undefined;
     }
+    // Something taller than the screen before the next stop (an opened product, a long form):
+    // move about three quarters of a screen at a time through it, so nothing is skipped, and
+    // step to the stop once what is left fits on the screen.
+    const target = list[next];
+    const upper = Math.min(target, y), lower = Math.max(target, y);
+    // The band of the page that would never be on screen: below the screen at the upper
+    // position and hidden under the bar (or above the screen) at the lower one.
+    if (lower - upper > tall(upper) && contentIn(upper + innerHeight, lower + (covered ? covered(lower) : 0))) {
+      return go(y + direction * visible(upper) * PAGE);
+    }
     // A step is slow when the upper of its two stops is one of the slow stops.
-    const from = list[Math.min(next, next - direction)];
+    const from = list[direction > 0 ? next - 1 : next];
     const gentle = (slow ? slow() : []).some(y => Math.abs(y - from) < 2);
     go(list[next], gentle);
   };
@@ -153,8 +184,13 @@ export function stepThrough(trigger, steps, {landing, exitDown, exitUp, slow} = 
   const settle = () => {
     if(direct) return;
     if (moving || leaving || !observer.isEnabled || jumping()) return;
-    const target = stops()[nearest()];
-    if (Math.abs(scrollY - target) > 2) go(target);
+    const list = stops(), y = scrollY;
+    // Resting part way through something taller than the screen is fine: no snapping back.
+    const below = list.findIndex(s => s >= y - 2), above = below - 1;
+    if (below > 0 && list[below] - list[above] > tall(list[above]) && y - list[above] > 2 && list[below] - y > 2
+      && contentIn(list[above] + innerHeight, list[below] + (covered ? covered(list[below]) : 0))) return;
+    const target = list[nearest()];
+    if (Math.abs(y - target) > 2) go(target);
   };
   // Only take over input while the section is pinned.
   const watch = () => {
