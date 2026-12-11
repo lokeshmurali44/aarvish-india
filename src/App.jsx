@@ -66,7 +66,7 @@ export function App({onReady,animateProduct}) {
 <img className="travelling-pod" src={imageSource("travel-pod.png")} alt="" aria-hidden="true"/>
 <section id="about" className="chapter about"><div className="wrap chapter-layout">
 <header><p className="eyebrow">About us</p><h2>Meet Aarvish India</h2><i className="pod-waypoint" aria-hidden="true"/></header>
-<div><p>From our base in Coimbatore, we offer Indian spices and superfoods for bulk trade.</p><p>Explore whole spices, ground ingredients and nutrition blends. Compare their specifications, then speak with us about quantities, packaging and delivery.</p></div></div></section>
+<div><p>From Coimbatore, we offer Indian spices and superfoods in bulk.</p><p>Explore whole spices, ground ingredients and nutrition blends. Compare their specifications, then speak with us about quantities, packaging and delivery.</p></div></div></section>
 <Origin/>
 {/* The category bar sticks only while the catalogue sections are on screen. */}
 <div className="catalogue">
