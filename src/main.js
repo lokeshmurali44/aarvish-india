@@ -1,3 +1,7 @@
+// Fonts sent with the site, so every device shows the same type: Noto Serif for headings,
+// Roboto for everything else.
+import '@fontsource-variable/noto-serif';
+import '@fontsource-variable/roboto';
 import './style.css';
 import gsap from 'gsap';
 import ScrollTrigger from 'gsap/ScrollTrigger';

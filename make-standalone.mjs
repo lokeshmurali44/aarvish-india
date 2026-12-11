@@ -5,7 +5,13 @@ html = html.replace(/<link\b[^>]*rel="preload"[^>]*as="image"[^>]*>/g,'');
 const script = html.match(/<script\b[^>]*src="([^"]+)"[^>]*><\/script>/);
 const stylesheet = html.match(/<link\b[^>]*rel="stylesheet"[^>]*href="(\.\/assets\/[^"]+)"[^>]*>/);
 const js = await readFile(join('dist',script[1]),'utf8');
-const css = await readFile(join('dist',stylesheet[1]),'utf8');
+let css = await readFile(join('dist',stylesheet[1]),'utf8');
+// Fonts: embed the Latin files of Noto Serif and Roboto (all the site's text needs), so the
+// single preview file shows the same type offline.
+for (const match of [...css.matchAll(/url\((?:\.\/|\/assets\/|\.\/assets\/)?([\w-]+-latin(?:-ext)?-wght-normal-[\w-]+\.woff2)\)/g)]) {
+  const bytes = await readFile(join('dist','assets',match[1]));
+  css = css.split(match[0]).join('url(data:font/woff2;base64,'+bytes.toString('base64')+')');
+}
 html = html.replace(script[0],'').replace(stylesheet[0],()=>'<style>'+css+'</style>');
 // Favicons: embed them too, so the single preview file shows its icon.
 for(const match of [...html.matchAll(/(<link rel="(?:icon|apple-touch-icon)"[^>]*href=")\.\/([\w-]+\.png)"/g)]) {

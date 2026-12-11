@@ -9,13 +9,15 @@
     "catalogue": "node generate.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/noto-serif": "^5.3.1",
+    "@fontsource-variable/roboto": "^5.3.1",
+    "gsap": "3.15.1",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "gsap": "3.15.1"
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "vite": "^7.0.0",
+    "@tailwindcss/vite": "^4.0.0",
     "tailwindcss": "^4.0.0",
-    "@tailwindcss/vite": "^4.0.0"
+    "vite": "^7.0.0"
   }
 }

@@ -8,8 +8,8 @@ Use Node.js 20.19+ or 22.12+. Run npm ci, then npm run dev. Product data lives i
 
 The site uses React for its page components, product selection and enquiry form. It prerenders semantic product markup, Vite to bundle the website and GSAP for motion. The nine generated product images are illustrative. Verify capsule appearance and supplier specifications before publication.
 
-## Trajan Pro
+## Fonts
 
-For consistent web typography, enable Trajan Pro in your licensed Adobe Fonts web project and supply its project ID as AARVISH_ADOBE_KIT_ID when building. The site uses locally installed Trajan Pro where available and otherwise falls back to Georgia. The default standalone preview works offline. A configured Adobe web project needs internet access and a permitted site origin.
+Headings use Noto Serif and all other text uses Roboto. Both are open-source fonts (SIL Open Font License) installed as npm packages (@fontsource-variable/noto-serif and @fontsource-variable/roboto) and sent with the site, so every phone and computer shows the same type. The standalone preview file embeds their Latin files, so it works offline.
 
 The sourcing map uses simplified Natural Earth 1:50m state and province geometry. Idukki and Wayanad markers locate the sourcing regions approximately. Tamil Nadu is highlighted at state level.
