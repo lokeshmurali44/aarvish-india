@@ -130,10 +130,28 @@ export function startJourney() {
     // The sticky stage moves with the viewport; use its stationary place in the section.
     const endY = stacked ? f.y + f.h * LAND_Y : docBox(cardamom.querySelector('.story-sequence')).y + stage.offsetHeight * LAND_Y;
     const end = {x: f.x + f.w * LAND_X, y: endY};
-    const waypoint = docBox(waypointLine);
-    // Beside About the pod rests on the gold line, large, in the space between the heading and text.
-    aboutScale = (mobile ? 96 : 150) / (pod.offsetWidth || 1);
+    // Beside About the pod rests on the gold line, in the space between the end of the heading and
+    // the text column. On desktop the pod and line are centred in that gap and sized to fit it (with
+    // a little room each side), so the pod never covers the heading, whatever its font and width.
     const tilt = Math.abs(ABOUT_TILT) * Math.PI / 180;
+    // Width of the tilted pod's outline, per pixel of pod width.
+    const tiltedWidth = Math.cos(tilt) + (pod.offsetHeight / (pod.offsetWidth || 1)) * Math.sin(tilt);
+    let aboutWidth = mobile ? 96 : 150;
+    if (!mobile) {
+      const about = document.querySelector('#about');
+      const words = document.createRange();
+      words.selectNodeContents(about.querySelector('h2'));
+      const textRight = words.getBoundingClientRect().right + scrollX;
+      const column = docBox(about.querySelector('.chapter-layout > div')).x;
+      const gap = column - textRight;
+      aboutWidth = gsap.utils.clamp(80, 150, (gap - 24) / tiltedWidth);
+      // The line sits under the pod, as wide as the pod, centred in the gap.
+      gsap.set(waypointLine, {width: aboutWidth, x: 0});
+      const natural = docBox(waypointLine);
+      gsap.set(waypointLine, {x: textRight + gap / 2 - (natural.x + natural.w / 2)});
+    }
+    const waypoint = docBox(waypointLine);
+    aboutScale = aboutWidth / (pod.offsetWidth || 1);
     const aboutHeight = (pod.offsetWidth * Math.sin(tilt) + pod.offsetHeight * Math.cos(tilt)) * aboutScale;
     // The pod docks on Idukki as the sourcing section reaches the top of the viewport, and stays
     // there (moving with the page) for a short stretch before setting off for the products.
@@ -291,7 +309,7 @@ export function startJourney() {
       cancelAnimationFrame(settle);
       tween.kill(); banners.cleanup();
       gsap.set(pod, {opacity: 0});
-      gsap.set(waypointLine, {clearProps: 'transform'});
+      gsap.set(waypointLine, {clearProps: 'transform,width'});
       gsap.set('.caught-pod', {clearProps: 'transform,filter'});
       rimPod.style.visibility = '';
       route.mapPod.style.visibility = '';
