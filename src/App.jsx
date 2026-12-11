@@ -2,25 +2,67 @@ import React, {useEffect,useState} from 'react';
 import {Origin} from './Origin.jsx';
 import {categories} from './site.js';
 import {Catalogue,imageSource,productImage} from './catalogue.js';
-function submitEnquiry(event) {
+// Enquiries are emailed to Aarvish India through FormSubmit (formsubmit.co), which needs no
+// server or account: the first enquiry sends a one-time activation link to the inbox.
+const ENQUIRY_EMAIL = 'aarvishindia@gmail.com';
+async function submitEnquiry(event, cleared) {
   event.preventDefault();
-  const fields = new FormData(event.currentTarget);
-  const value = key => String(fields.get(key)).trim();
-  const lines = [
-    'Hello Aarvish India, I would like to request bulk pricing.',
-    'Name: ' + value('buyer'),
-    value('company') && 'Company: ' + value('company'),
-    'Product: ' + value('product'),
-    'Estimated quantity: ' + value('quantity'),
-    'Delivery destination: ' + value('destination'),
-    value('notes') && 'Additional details: ' + value('notes')
-  ];
-  const body = encodeURIComponent(lines.filter(Boolean).join('\r\n'));
-  window.open('https://wa.me/919566933044?text=' + body, '_blank', 'noopener');
-  // The button confirms for a moment that WhatsApp is opening.
-  const button = event.currentTarget.querySelector('[type=submit]');
-  button.dataset.state = 'sent';
-  setTimeout(() => delete button.dataset.state, 2600);
+  const form = event.currentTarget;
+  const button = form.querySelector('[type=submit]');
+  const status = form.querySelector('.form-status');
+  if (button.dataset.state === 'sending') return;
+  const fields = new FormData(form);
+  const value = key => String(fields.get(key) || '').trim();
+  const enquiry = {
+    Name: value('buyer'),
+    Company: value('company'),
+    Email: value('email'),
+    'Phone / WhatsApp': value('phone'),
+    Product: value('product'),
+    'Estimated quantity': value('quantity'),
+    'Delivery destination': value('destination'),
+    'Additional details': value('notes')
+  };
+  for (const key in enquiry) if (!enquiry[key]) delete enquiry[key];
+  button.dataset.state = 'sending';
+  status.textContent = '';
+  status.dataset.tone = '';
+  try {
+    const response = await fetch('https://formsubmit.co/ajax/' + ENQUIRY_EMAIL, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+      body: JSON.stringify({
+        ...enquiry,
+        _subject: 'Bulk pricing enquiry: ' + enquiry.Product + ' (' + enquiry.Name + ')',
+        _replyto: enquiry.Email,
+        _template: 'table',
+        _captcha: 'false',
+        // A hidden field people never see; bots that fill it are dropped by FormSubmit.
+        _honey: value('_honey')
+      })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || String(result.success) !== 'true') throw new Error(result.message || 'Not sent');
+    button.dataset.state = 'sent';
+    status.dataset.tone = 'ok';
+    status.textContent = 'Thank you. Your enquiry has been sent, and we will reply to ' + enquiry.Email + '.';
+    form.reset();
+    cleared();
+    setTimeout(() => {if (button.dataset.state === 'sent') delete button.dataset.state;}, 2600);
+  } catch {
+    // If the email service can't be reached, the enquiry opens in the buyer's own email app instead.
+    delete button.dataset.state;
+    status.dataset.tone = 'error';
+    const body = Object.entries(enquiry).map(([key, text]) => key + ': ' + text).join('\r\n');
+    const mail = 'mailto:' + ENQUIRY_EMAIL + '?subject=' + encodeURIComponent('Bulk pricing enquiry: ' + enquiry.Product)
+      + '&body=' + encodeURIComponent('Hello Aarvish India, I would like to request bulk pricing.\r\n\r\n' + body);
+    status.innerHTML = '';
+    status.append('The enquiry could not be sent just now. ');
+    const link = document.createElement('a');
+    link.href = mail;
+    link.textContent = 'Send it from your email app';
+    status.append(link, ' or write to ' + ENQUIRY_EMAIL + '.');
+  }
 } 
 // Each banner heading is three set lines on larger screens and two on phones (only one set shows).
 // The inner span lets each line rise out of its own mask.
@@ -74,19 +116,22 @@ export function App({onReady,animateProduct}) {
 <Catalogue interactive={ready} onChange={animateProduct}/>
 </div>
 <section id="contact" className="chapter trade"><div className="wrap chapter-layout">
-<header><p className="eyebrow">Trade enquiries</p><h2>Request bulk pricing</h2><p>Tell us what you need and where it will be delivered. Submit the form to review and send your enquiry on WhatsApp.</p>
+<header><p className="eyebrow">Trade enquiries</p><h2>Request bulk pricing</h2><p>Tell us what you need and where it will be delivered. Submit the form and your enquiry is emailed straight to our team.</p>
 <div className="contact-icons">
 <a href="https://wa.me/919566933044" target="_blank" rel="noopener" aria-label="Contact Aarvish India on WhatsApp" title="WhatsApp"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5A11.85 11.85 0 0 0 1.9 17.8L.2 24l6.35-1.66A11.84 11.84 0 0 0 24 11.87c0-3.16-1.24-6.14-3.5-8.37ZM12.1 21.7a9.8 9.8 0 0 1-5-1.37l-.36-.22-3.77.99 1-3.68-.24-.38a9.8 9.8 0 1 1 8.37 4.66Zm5.4-7.36c-.3-.15-1.76-.87-2.03-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.18.2-.35.22-.65.07-1.77-.88-2.96-1.57-4.14-3.57-.31-.53.31-.49.89-1.65.1-.2.05-.37-.03-.52-.07-.15-.67-1.62-.91-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.48 1.88.81 2.62.88 3.56.74.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.42-.07-.12-.27-.19-.57-.34Z"/></svg></a>
 <a href="mailto:aarvishindia@gmail.com" aria-label="Email Aarvish India" title="Email"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path fillRule="evenodd" d="M3 4h18a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm.6 3.1 8.4 6.2 8.4-6.2-.9-1.2-7.5 5.5-7.5-5.5Z"/></svg></a>
 </div></header>
-<form id="trade-form" hidden={!ready} onSubmit={submitEnquiry}>
+<form id="trade-form" hidden={!ready} onSubmit={event=>submitEnquiry(event,()=>setEnquiryProduct(''))}>
 <label>Your name<input name="buyer" autoComplete="name" required maxLength="100"/></label>
 <label>Company (optional)<input name="company" autoComplete="organization" maxLength="120"/></label>
+<label>Email<input name="email" type="email" autoComplete="email" required maxLength="160"/></label>
+<label>Phone / WhatsApp (optional)<input name="phone" type="tel" autoComplete="tel" maxLength="40"/></label>
 <label className="wide">Product<span className={'product-field'+(productImage(enquiryProduct)?' has-image':'')}>{/* The chosen product's picture sits inside the field, beside its name. */}{productImage(enquiryProduct) && <img key={enquiryProduct} width="48" height="36" src={imageSource(productImage(enquiryProduct))} alt=""/>}<select required name="product" value={enquiryProduct} onChange={e=>setEnquiryProduct(e.target.value)}><option value="">Select a product</option>{categories.flatMap(category=>category[3].map(([name])=><option key={name}>{name}</option>))}<option>Multiple products / general enquiry</option></select></span></label>
 <label>Estimated quantity<input name="quantity" placeholder="e.g. 25 kg" required maxLength="80"/></label>
 <label>Delivery destination<input name="destination" placeholder="City and country" required maxLength="140"/></label>
 <label className="wide">Additional details (optional)<textarea name="notes" rows="3" maxLength="800" placeholder="Packaging, documentation or other requirements"></textarea></label>
-<div className="wide"><button className="button" type="submit">Submit the form</button></div>
+<input className="form-trap" type="text" name="_honey" tabIndex="-1" autoComplete="off" aria-hidden="true"/>
+<div className="wide"><button className="button" type="submit">Submit the form</button><p className="form-status" role="status" aria-live="polite"></p></div>
 </form><noscript><p><a href="mailto:aarvishindia@gmail.com">Email Aarvish India</a> or <a href="https://wa.me/919566933044">enquire on WhatsApp</a>.</p></noscript></div></section>
 </main>
 <footer className="wrap"><a href="#" aria-label="Aarvish India home"><img width="145" height="52" src={imageSource("logo.svg")} alt="Aarvish India"/></a><span>Coimbatore, Tamil Nadu, India</span></footer>

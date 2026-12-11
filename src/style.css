@@ -268,7 +268,7 @@ main { position:relative; }
 .story-pinned[data-dir] .product.is-active .product-info > :first-child { animation-delay:.1s; }
 .story-pinned[data-dir] .stage-count { animation:rise-in .4s cubic-bezier(.2,.7,.2,1) .25s backwards; }
 /* Trade form: the chosen product's picture pops in, labels light up on focus, filled required
-   fields get a check, rejected ones shake, and the button confirms that WhatsApp is opening. */
+   fields get a check, rejected ones shake, and the button shows the enquiry being sent. */
 @keyframes pop-in { from { opacity:0; scale:.6; } }
 @keyframes shake { 20%,60% { translate:-6px 0; } 40%,80% { translate:6px 0; } }
 .product-field img { animation:pop-in .35s cubic-bezier(.3,1.4,.5,1); }
@@ -279,8 +279,16 @@ main { position:relative; }
 #trade-form input[required]:user-valid { padding-right:38px; background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='%23006b32' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center / 16px; }
 #trade-form .shake :is(input,select,textarea) { animation:shake .4s ease; }
 #trade-form [type=submit] { position:relative; }
-#trade-form [type=submit][data-state=sent] { color:transparent; }
-#trade-form [type=submit][data-state=sent]::after { content:"Opening WhatsApp…"; position:absolute; inset:0; display:grid; place-items:center; color:#fff; animation:rise-in .3s ease; }
+#trade-form [type=submit][data-state] { color:transparent; }
+#trade-form [type=submit][data-state]::after { position:absolute; inset:0; display:grid; place-items:center; color:#fff; animation:rise-in .3s ease; }
+#trade-form [type=submit][data-state=sending] { cursor:progress; opacity:.85; }
+#trade-form [type=submit][data-state=sending]::after { content:"Sending…"; }
+#trade-form [type=submit][data-state=sent]::after { content:"Enquiry sent ✓"; }
+#trade-form .form-trap { position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }
+#trade-form .form-status { margin:14px 0 0; font-size:.95rem; }
+#trade-form .form-status:empty { display:none; }
+#trade-form .form-status[data-tone=ok] { color:var(--green); animation:rise-in .3s ease; }
+#trade-form .form-status[data-tone=error] { color:#b3261e; }
 /* Buttons press in slightly. */
 .button { transition:background .2s, transform .15s; }
 .button:active { transform:translateY(1px) scale(.98); }
