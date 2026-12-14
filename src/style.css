@@ -1,3 +1,6 @@
+@import '@fontsource-variable/noto-serif';
+@import '@fontsource-variable/roboto';
+
 :root{--paper:#fbf8ef;--warm:#f0ead8;--ink:#202b23;--green:#005f2c;--gold:#c28c17;--line:#d9ceb0;--brass:#765514;--display:"Noto Serif Variable","Noto Serif",Georgia,serif;--body:"Roboto Variable",Roboto,Arial,sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--body)}a{color:inherit}img{max-width:100%;display:block}button{font:inherit}a:focus-visible,button:focus-visible{outline:3px solid #9a6916;outline-offset:4px}.wrap{width:min(1200px,calc(100% - 48px));margin-inline:auto}.skip{position:absolute;left:12px;top:12px;transform:translateY(-150%);background:white;padding:10px}.skip:focus{transform:none}.site-header{border-bottom:1px solid var(--line)}.nav,.nav nav,.actions{display:flex;align-items:center;gap:24px;flex-wrap:wrap}.nav{justify-content:space-between;min-height:82px}.nav img{width:145px;height:auto;object-fit:contain}.nav nav a,.catalogue-nav a{text-decoration:none}.nav a:hover,.catalogue-nav a:hover{text-decoration:underline}.hero,.chapter-layout{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(28px,6vw,95px)}.hero{padding-block:clamp(40px,7vw,110px);align-items:center}.eyebrow{font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);margin:0 0 14px}h1,h2,h3{margin:0;font-family:var(--display);font-weight:400;line-height:1.09}h1{font-size:clamp(40px,6vw,90px);color:var(--green)}h2{font-size:clamp(33px,4vw,58px)}h3{font-size:clamp(22px,2.35vw,32px)}.lead{font-size:clamp(1rem,1.5vw,1.2rem);max-width:35ch;margin:20px 0 28px}.button{background:var(--green);color:white;border-radius:4px;display:inline-flex;align-items:center;min-height:48px;padding:0 18px;text-decoration:none}.button:hover{background:#004920}.text-link{padding:10px 0}.hero figure{margin:0}.image-frame{position:relative;padding:8px;overflow:hidden}.image-frame::before{content:"";position:absolute;inset:0;border:1px solid var(--gold);animation:frame .65s ease-out both;pointer-events:none;z-index:1}.image-frame img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}@keyframes frame{from{clip-path:inset(0 100% 100% 0)}to{clip-path:inset(0)}}figcaption{font-size:.82rem;margin-top:11px;color:#526357}.origin,.chapter{padding-block:clamp(42px,6vw,86px)}.origin{background:var(--warm);text-align:center}.ornament{width:126px;margin:0 auto 24px;display:flex;align-items:center;gap:10px;color:var(--gold)}.ornament::before,.ornament::after{content:"";height:1px;background:currentColor;flex:1}.ornament i{width:7px;height:7px;background:currentColor;transform:rotate(45deg)}.regions{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:30px}.regions strong{font:400 26px var(--display)}.regions p{margin:4px 0}.catalogue-nav{position:sticky;top:0;background:var(--paper);border-block:1px solid var(--line);z-index:4}.catalogue-nav nav{display:flex;gap:6px 30px;flex-wrap:wrap;justify-content:center;padding-block:12px}.chapter{scroll-margin-top:80px;border-bottom:1px solid var(--line)}.products{display:grid;gap:20px}.product{border-top:1px solid var(--line);padding:16px 0}.product p{margin:8px 0 14px}.product a{font-weight:bold;font-size:.9rem}.product dl{margin:0 0 14px}.product dl div{display:grid;grid-template-columns:minmax(90px,.55fr) 1fr;gap:10px;padding:5px 0}.product dd{margin:0}.product dt{font-weight:bold}.dark{background:#222a21;color:#fbf8ef}.dark .eyebrow{color:#e7c375}.dark .product{border-color:#746a4f}.form-selector{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.form-selector button{border:1px solid var(--line);background:transparent;color:var(--ink);padding:9px 12px;cursor:pointer}.form-selector [aria-pressed="true"]{color:white;background:var(--green);border-color:var(--green)}.product-selected{animation:enter .32s ease-out both}@keyframes enter{from{opacity:.55;transform:translateY(6px)}to{opacity:1;transform:none}}.trade{background:var(--warm)}.trade p:not(.eyebrow){margin-top:0;max-width:48ch}footer{padding:24px 0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:.85rem}@media(max-width:750px){.wrap{width:calc(100% - 32px)}.hero,.chapter-layout{grid-template-columns:1fr;gap:26px}.nav,.nav nav,.actions{gap:12px}.nav nav a{font-size:.84rem}.regions{grid-template-columns:1fr}.catalogue-nav nav{gap:6px 14px;font-size:.88rem}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important}}
 
@@ -76,6 +79,11 @@ footer img { width:145px; height:auto; }
 #menu-toggle { display:grid; place-items:center; width:44px; height:44px; padding:0; }
 #menu-toggle .close-menu, #menu-toggle[aria-expanded="true"] .hamburger { display:none; }
 #menu-toggle[aria-expanded="true"] .close-menu { display:inline; }
+/* Match the closed mobile menu while React attaches its handlers. */
+@media (max-width:767px) and (scripting:enabled) {
+  #menu-toggle[hidden] { display:grid !important; }
+  #menu-toggle[aria-expanded="false"] + #main-nav { display:none; }
+}
 /* Each line is its own mask for the rising-text reveal. The mask is as wide as the line's text
    (not the text column), so a line longer than the column is never cut off at the right. */
 .banner :is(h1,h2) .line { display:block; width:max-content; white-space:nowrap; overflow:hidden; padding:0 .08em .1em 0; margin:0 -.08em -.1em 0; }
@@ -87,7 +95,7 @@ body { overflow-x:clip; }
 /* Scroll narrative */
 main { position:relative; }
 
-/* Four-banner hero. Without JS (or with reduced motion) the banners simply stack. */
+/* Five-banner hero. Without JS (or with reduced motion) the banners simply stack. */
 .intro { position:relative; background:#e2b687; }
 .intro .site-header { position:absolute; inset:0 0 auto; z-index:6; border-bottom:0; background:transparent; }
 .banner { position:relative; display:flex; align-items:center; min-height:100vh; min-height:100svh; overflow:hidden; background:#e2b687; }
@@ -471,4 +479,15 @@ html.steps-hold { touch-action:none; touch-action:pinch-zoom; overscroll-behavio
 @media(max-width:767px) and (max-height:720px){
   .banner-copy { padding-top:96px; }
   .banner .lead { margin-bottom:24px; }
+}
+
+.banner-fresh .banner-photo { object-position:88% 50%; }
+@media (max-width:767px) {
+  .banner-fresh .banner-photo {
+    /* Centred with margins, not translate: the opening zoom (main.js) clears transforms when it ends. */
+    inset:0; margin-block:auto;
+    height:min(100%, 104vw);
+    /* Its own top and bottom edges fade into the banner colour, like the photo box around it. */
+    -webkit-mask-image:linear-gradient(transparent,#000 16%,#000 84%,transparent); mask-image:linear-gradient(transparent,#000 16%,#000 84%,transparent);
+  }
 }

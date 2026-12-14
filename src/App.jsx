@@ -64,27 +64,28 @@ async function submitEnquiry(event, cleared) {
     status.append(link, ' or write to ' + ENQUIRY_EMAIL + '.');
   }
 } 
-// Each banner heading is three set lines on larger screens and two on phones (only one set shows).
+// Banner headings have separate line breaks for desktop and phone.
 // The inner span lets each line rise out of its own mask.
 const set = (title, kind) => title.map(l => <span key={kind + l} className={'line line-' + kind}><span>{l}</span></span>);
 const lines = (title, phone) => [...set(title, 'wide'), ...set(phone, 'phone')];
 // Hero banners, shown in this order. The last one hands the pod over to the scroll journey.
 const banners = [
-  {id:'nutrition', label:'Nutrition', alt:'Breakfast porridge in a terracotta bowl beside a brass bowl of multigrain nutrition mix', title:['Nourishing','blends, ready','for bulk'], phone:['Nourishing blends,','ready for bulk'], lead:'Premium Nutrition Mix of grains, millets, pulses and nuts, packed in 5 to 25 kg sizes.', href:'#nutrition', cta:'Explore nutrition'},
-  {id:'moringa', label:'Moringa', alt:'Moringa powder in a stoneware bowl beside fresh moringa leaves and green capsules in a brass dish', title:['Moringa','grown in','Tamil Nadu'], phone:['Moringa grown','in Tamil Nadu'], lead:'Shade-dried moringa powder and vegan HPMC capsules for bulk trade.', href:'#moringa', cta:'Explore moringa'},
+  {id:'fresh', image:'hero-cardamom-range.jpg', label:'Cardamom', alt:'Whole green cardamom pods, a bowl of ground cardamom, and a glass vial of pale yellow cardamom oil', title:['Green','cardamom','from Idukki'], phone:['Green cardamom','from Idukki'], lead:'Choose whole pods, husk-free powder or steam-distilled oil for bulk orders.', href:'#cardamom', cta:'Explore cardamom'},
   {id:'pepper', label:'Pepper', alt:'Black peppercorns in a stone bowl beside a fresh green pepper spike and white peppercorns in a brass dish', title:['Black gold','from Idukki','& Wayanad'], phone:['Black gold from','Idukki & Wayanad'], lead:'Black pepper MG 1, whole white pepper and green peppercorns in brine from Idukki and Wayanad.', href:'#pepper', cta:'Explore pepper'},
-  {id:'cardamom', label:'Cardamom', alt:'Green cardamom in an engraved brass urli on an ivory tabletop', lead:'Explore cardamom, pepper, moringa and nutrition products for bulk trade.', href:'#products', cta:'Explore products'}
+  {id:'moringa', label:'Moringa powder', alt:'Moringa powder in a stoneware bowl beside fresh moringa leaves and green capsules in a brass dish', title:['Moringa','grown in','Tamil Nadu'], phone:['Moringa grown','in Tamil Nadu'], lead:'Shade-dried moringa powder and vegan HPMC capsules for bulk trade.', href:'#moringa', cta:'Explore moringa'},
+  {id:'nutrition', label:'Nutrition mix', alt:'Breakfast porridge in a terracotta bowl beside a brass bowl of multigrain nutrition mix', title:['Nourishing','blends, ready','for bulk'], phone:['Nourishing blends,','ready for bulk'], lead:'Premium Nutrition Mix of grains, millets, pulses and nuts, packed in 5 to 25 kg sizes.', href:'#nutrition', cta:'Explore nutrition'},
+  {id:'cardamom', label:'Cardamom', alt:'Green cardamom in an engraved brass urli on an ivory tabletop', title:['From the','hills to','Coimbatore'], phone:['From the hills','to Coimbatore'], lead:'Follow a cardamom pod from the farms of Idukki to our packing team in Coimbatore.', href:'#origin', cta:'Discover our origins'}
 ];
 function Banners() {
   return <section className="banners" aria-label="Featured products">
     {banners.map((b,i)=><article key={b.id} id={'banner-'+b.id} className={'banner banner-'+b.id}>
       <div className="banner-media">
-        <img className="banner-photo" src={imageSource('hero-'+b.id+'.jpg')} width="1672" height="941" alt={b.alt} fetchPriority={i===0?'high':undefined}/>
+        <img className="banner-photo" src={imageSource(b.image ?? 'hero-'+b.id+'.jpg')} width="1672" height="941" alt={b.alt} fetchPriority={i===0?'high':undefined}/>
         {b.id==='cardamom' && <img className="rim-pod" src={imageSource('travel-pod.png')} alt="" aria-hidden="true"/>}
       </div>
       <div className="wrap banner-copy"><div>
         <p className="eyebrow">{String(i+1).padStart(2,'0')} · {b.label}</p>
-        {b.title ? <h2>{lines(b.title, b.phone)}</h2> : <h1>{lines(['Indian spices', '& superfoods', 'for trade'], ['Indian spices &', 'superfoods for trade'])}</h1>}
+        {i === 0 ? <h1>{lines(b.title, b.phone)}</h1> : <h2>{lines(b.title, b.phone)}</h2>}
         <p className="lead">{b.lead}</p>
         <div className="actions"><a className="button" href={b.href}>{b.cta}</a><a className="text-link" href="#contact">Trade enquiry ↗</a></div>
       </div></div>

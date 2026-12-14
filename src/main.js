@@ -1,8 +1,3 @@
-// Fonts sent with the site, so every device shows the same type: Noto Serif for headings,
-// Roboto for everything else.
-import '@fontsource-variable/noto-serif';
-import '@fontsource-variable/roboto';
-import './style.css';
 import gsap from 'gsap';
 import ScrollTrigger from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
@@ -77,9 +72,11 @@ trackCategory();
 // measure the page with the pin's extra scroll distance included.
 const stopJourney = startJourney();
 gsap.matchMedia().add('(prefers-reduced-motion: no-preference)',()=>{
-  gsap.from('.banner-nutrition .banner-photo',{scale:1.04,duration:1.2,ease:'power2.out',clearProps:'scale'});
-  gsap.from('.banner-nutrition .banner-copy > div > *',{y:22,autoAlpha:0,duration:.6,stagger:.08,ease:'power2.out',clearProps:'transform,opacity,visibility'});
-  gsap.from('.banner-nutrition h2 .line > span',{yPercent:110,duration:.8,stagger:.1,delay:.15,ease:'power3.out',clearProps:'transform'});
+  gsap.from('.banner-fresh .banner-photo',{scale:1.04,duration:1.2,ease:'power2.out',clearProps:'scale'});
+  if (!mobile.matches) {
+    gsap.from('.banner-fresh .banner-copy > div > *',{y:22,autoAlpha:0,duration:.6,stagger:.08,ease:'power2.out',clearProps:'transform,opacity,visibility'});
+    gsap.from('.banner-fresh h1 .line-wide > span',{yPercent:110,duration:.8,stagger:.1,delay:.15,ease:'power3.out',clearProps:'transform'});
+  }
   // About: the two paragraphs follow the landing pod in, one after the other.
   gsap.from('#about .chapter-layout > div > p',{y:24,autoAlpha:0,duration:.6,stagger:.14,ease:'power2.out',clearProps:'transform,opacity,visibility',scrollTrigger:{trigger:'#about',start:'top 70%',once:true}});
   // Sourcing map: states fade in, then each place's ring pops and its picture drops on (CSS).
