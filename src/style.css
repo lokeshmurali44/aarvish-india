@@ -486,7 +486,7 @@ html.steps-hold { touch-action:none; touch-action:pinch-zoom; overscroll-behavio
   .banner-fresh .banner-photo {
     /* Centred with margins, not translate: the opening zoom (main.js) clears transforms when it ends. */
     inset:0; margin-block:auto;
-    height:min(100%, 104vw);
+    height:min(100%, 128vw); object-position:50% 62%;
     /* Its own top and bottom edges fade into the banner colour, like the photo box around it. */
     -webkit-mask-image:linear-gradient(transparent,#000 16%,#000 84%,transparent); mask-image:linear-gradient(transparent,#000 16%,#000 84%,transparent);
   }
