@@ -36,8 +36,11 @@ function ProductEntry({product,art,active}) {
       h('details',null,h('summary',null,'Product specifications'),h(SpecList,{rows:rows.filter(([key])=>key!==lead)})),
       h(EnquiryLinks,{name})));
 }
+// Where the site's images live, relative to the current page: './' on the home page,
+// '../' on a product page (set by that page before it renders).
+export const assets = {root: './'};
 export function imageSource(file) {
-  return typeof document === 'undefined' ? './'+file : window.aarvishImages?.[file] || './'+file;
+  return typeof document === 'undefined' ? assets.root+file : window.aarvishImages?.[file] || assets.root+file;
 }
 export function productImage(name) {
   const i=categories.flatMap(c=>c[3]).findIndex(p=>p[0]===name);

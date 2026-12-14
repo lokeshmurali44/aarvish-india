@@ -1,15 +1,21 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-let html = await readFile('dist/index.html','utf8');
+import { rm } from 'node:fs/promises';
+import { build } from 'vite';
+// The site build splits code shared by its pages into separate files; the single preview file
+// needs the home page in one piece, so it gets its own one-page build in a temporary folder.
+const OUT = '.standalone-build';
+await build({logLevel:'warn', build:{outDir:OUT, emptyOutDir:true, rollupOptions:{input:'index.html'}}});
+let html = await readFile(join(OUT,'index.html'),'utf8');
 html = html.replace(/<link\b[^>]*rel="preload"[^>]*as="image"[^>]*>/g,'');
 const script = html.match(/<script\b[^>]*src="([^"]+)"[^>]*><\/script>/);
 const stylesheet = html.match(/<link\b[^>]*rel="stylesheet"[^>]*href="(\.\/assets\/[^"]+)"[^>]*>/);
-const js = await readFile(join('dist',script[1]),'utf8');
-let css = await readFile(join('dist',stylesheet[1]),'utf8');
+const js = await readFile(join(OUT,script[1]),'utf8');
+let css = await readFile(join(OUT,stylesheet[1]),'utf8');
 // Fonts: embed the Latin files of Noto Serif and Roboto (all the site's text needs), so the
 // single preview file shows the same type offline.
 for (const match of [...css.matchAll(/url\((?:\.\/|\/assets\/|\.\/assets\/)?([\w-]+-latin(?:-ext)?-wght-normal-[\w-]+\.woff2)\)/g)]) {
-  const bytes = await readFile(join('dist','assets',match[1]));
+  const bytes = await readFile(join(OUT,'assets',match[1]));
   css = css.split(match[0]).join('url(data:font/woff2;base64,'+bytes.toString('base64')+')');
 }
 html = html.replace(script[0],'').replace(stylesheet[0],()=>'<style>'+css+'</style>');
@@ -24,3 +30,4 @@ for(const match of [...html.matchAll(/(src|srcSet)="(?:\.\/)?([\w-]+\.(jpg|svg|p
 }
 html = html.replace('</body>',()=>'<script>window.aarvishImages=Object.fromEntries(Array.from(document.querySelectorAll("[data-file]"),i=>[i.dataset.file,i.src || i.srcset]));</script><script type="module">'+js.replace(/<\/script/gi,'<\\/script')+'</script></body>');
 await writeFile('Aarvish-India-Website-Preview.html',html);
+await rm(OUT,{recursive:true,force:true});

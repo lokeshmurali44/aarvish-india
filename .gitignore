@@ -4,3 +4,4 @@ dist/
 .env
 .env.*
 Aarvish-India-Website-Preview.html
+.standalone-build

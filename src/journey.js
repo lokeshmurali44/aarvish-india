@@ -4,9 +4,9 @@ import {stepThrough} from './steps.js';
 import {buildRoute} from './route.js';
 import {pinnedStop} from './catalogue.js';
 
-// Where the pod rests on the urli's front rim in hero-cardamom.jpg (share of the image),
+// Where the pod rests on the urli's front rim in hero-product-range.jpg (share of the image),
 // and its length as a share of the image width.
-const RIM_POD = {x: .67, y: .729, width: .04};
+const RIM_POD = {x: .568, y: .706, width: .044};
 // Landing spot on the bare brass just inside the plate's front rim (share of the frame).
 const LAND_X = .64, LAND_Y = .745;
 // Scroll distance for each banner change, as a share of the viewport height.

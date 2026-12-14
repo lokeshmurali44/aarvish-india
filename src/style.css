@@ -482,6 +482,26 @@ html.steps-hold { touch-action:none; touch-action:pinch-zoom; overscroll-behavio
 }
 
 .banner-fresh .banner-photo { object-position:88% 50%; }
+.banner-cardamom .banner-photo {
+  position:absolute;
+  inset:0;
+  margin-block:auto;
+  object-position:98% 56%;
+}
+@media (min-width:768px) {
+  .banner-cardamom .banner-copy { width:min(max(1200px,84%),calc(100% - 48px)); }
+  .banner-cardamom .lead { max-width:min(42ch,29vw); text-wrap:balance; }
+  .banner-cardamom .banner-photo { max-height:56.28vw; }
+}
+@media (max-aspect-ratio:16/9), (max-width:767px) {
+  .banner-cardamom .banner-photo {
+    mask-image:linear-gradient(transparent,#000 14%,#000 91%,transparent);
+  }
+}
+@media (max-width:767px), (max-width:1100px) and (orientation:portrait) {
+  .banner-cardamom .lead { max-width:42ch; }
+  .banner-cardamom .banner-photo { max-height:89vw; }
+}
 @media (max-width:767px) {
   .banner-fresh .banner-photo {
     /* Centred with margins, not translate: the opening zoom (main.js) clears transforms when it ends. */
