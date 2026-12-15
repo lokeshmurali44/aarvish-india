@@ -283,7 +283,15 @@ export function startJourney() {
       // Measured without the lift of a product's entrance animation.
       const boxes = items.map(el => {const b = docBox(el), lift = Number(gsap.getProperty(el, 'y')) || 0; return {top: b.y - lift, bottom: b.y + b.h - lift};});
       const end = Math.max(...boxes.map(b => b.bottom)) + GAP;
-      let y = docBox(section).y - covered;
+      const box = docBox(section);
+      // A section that fits under the bar whole (nutrition, with one product) is centred there:
+      // from its ornament to the end of its last product, kept within the section's own background.
+      const head = docBox(section.querySelector('.ornament') || section.querySelector('h2')).y;
+      const lastItem = items[items.length - 1];
+      const content = end - GAP - parseFloat(getComputedStyle(lastItem).paddingBottom) - head;
+      if (content <= innerHeight - covered)
+        return [gsap.utils.clamp(box.y - covered, box.y + box.h - innerHeight, head - covered - (innerHeight - covered - content) / 2)];
+      let y = box.y - covered;
       const list = [y];
       for (let guard = 0; guard < 20 && end > y + innerHeight; guard++) {
         const hidden = boxes.filter(b => b.bottom > y + innerHeight && b.top - covered > y + 1);
@@ -308,10 +316,10 @@ export function startJourney() {
     const banners = buildBanners(mobile, {
       // The catalogue bar sits straight after the sourcing section; it is measured from the
       // section, because the bar itself is sticky. One scroll up from there returns to the map.
-      landing: () => [aboutStop(), route ? route.top() : NaN, route ? route.bottom() : NaN, ...categoryStops(), enquiryStop()],
-      // Past the enquiry stop (only on phones, where it is not the bottom of the page) the page
-      // scrolls freely again, starting with one normal scroll's worth.
-      exitDown: () => enquiryStop() + Math.min(innerHeight * .15, 120),
+      // On phones the enquiry section is taller than the screen: one more swipe lands at the very
+      // bottom, the rest of the form with its Send button and the footer, rather than a short nudge.
+      landing: () => [aboutStop(), route ? route.top() : NaN, route ? route.bottom() : NaN, ...categoryStops(), enquiryStop(),
+        document.documentElement.scrollHeight - innerHeight],
       // Desktop: the step between the map and the catalogue is slower, so the eye can follow the
       // cardamom pod flying from Idukki into the product bowl.
       slow: () => (!mobile && route ? [route.top()] : []),

@@ -111,6 +111,14 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)',()=>{
 const navigate = event => {
   if(event.defaultPrevented || event.button!==0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   const link=event.target.closest('a[href^="#"]');
+  // Home (and the logo) in the header: straight back to the first banner.
+  if(link && link.getAttribute('href')==='#' && link.closest('.site-header')){
+    event.preventDefault();
+    dispatchEvent(new Event('catalogue-navigation'));
+    window.scrollTo({top:0,behavior:'instant'});
+    ScrollTrigger.update();
+    return;
+  }
   if(!link || !/^#(?:item-|cardamom$|pepper$|moringa$|nutrition$|products$|contact$|about$|origin$)/.test(link.hash)) return;
   const target=document.getElementById(link.hash.slice(1));
   if(!target) return;

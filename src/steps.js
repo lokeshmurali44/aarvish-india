@@ -199,6 +199,8 @@ export function stepThrough(trigger, steps, {landing, exitDown, exitUp, slow, co
   const settle = () => {
     if(direct) return;
     if (moving || leaving || !observer.isEnabled || jumping()) return;
+    // Someone filling in the enquiry form: the browser scrolls the field above the keyboard.
+    if (document.activeElement?.matches('input, textarea, select')) return;
     const list = stops(), y = scrollY;
     // Resting part way through something taller than the screen is fine: no snapping back.
     const below = list.findIndex(s => s >= y - 2), above = below - 1;

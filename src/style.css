@@ -10,6 +10,9 @@ h2 { font-size: clamp(32px,3.4vw,44px); line-height: 1.14; }
 h3 { font-size: clamp(24px,2.2vw,28px); line-height: 1.2; }
 .skip { z-index: 10; }
 .category { padding-block: clamp(40px,6vw,50px); }
+/* Phones: a little more room above each category heading, so a category that fits on one screen
+   (nutrition) can sit centred under the category bar (journey.js). */
+@media (max-width:767px) { .category { padding-top:56px; } }
 .category header { text-align: center; margin-bottom: 30px; }
 .ornament { width: 160px; }
 .form-selector { justify-content: center; gap: 5px; margin: 0 auto 30px; }
