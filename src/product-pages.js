@@ -15,7 +15,7 @@ export const pages = {
     heading: ['Green cardamom', 'from the Idukki', 'hills'],
     headingPhone: ['Green cardamom from', 'the Idukki hills'],
     lead: 'Whole pods, husk-free powder and steam-distilled oil, packed in Coimbatore for bulk orders.',
-    hero: {image: 'hero-cardamom-range.jpg', phoneImage: 'hero-cardamom-range-phone.webp',
+    hero: {image: 'hero-cardamom-range.jpg',
       alt: 'Whole green cardamom pods in a brass bowl beside a dish of cardamom powder and a glass vial of cardamom oil'},
     facts: [['Origin', 'Idukki, Western Ghats'], ['Forms', 'Pods, powder, oil'], ['Pod size', 'Up to 8 mm'], ['Moisture', 'Below 11%']],
     farm: {
@@ -64,7 +64,7 @@ export const pages = {
       heading: 'Grown on vines in the Kerala hills',
       text: 'Pepper vines climb the shade trees of Idukki and Wayanad estates, where monsoon rain and rich forest soil give the berries their heat and bold aroma.',
       photos: [
-        ['farm/pepper-1-estate.jpg', 'Pepper vines climbing tall trees on a misty hillside estate', 'Vines climb the shade trees'],
+        ['farm/cardamom-1-forest-well.jpg', 'A moss-covered stone well surrounded by dense tropical foliage', 'A stone well beneath the canopy'],
         ['farm/pepper-2-spikes.jpg', 'Ripe pepper spikes hanging on a vine, berries turning from green to red', 'Berries ripen on long spikes'],
         ['farm/pepper-3-harvest.jpg', 'A farmer on a bamboo ladder picking pepper spikes into a cloth bag', 'Picked by hand from the ladder'],
         ['farm/pepper-4-drying.jpg', 'Pepper berries drying on woven mats in a farmhouse courtyard', 'Sun-dried until they turn black'],

@@ -73,7 +73,7 @@ trackCategory();
 // measure the page with the pin's extra scroll distance included.
 const stopJourney = startJourney();
 gsap.matchMedia().add('(prefers-reduced-motion: no-preference)',()=>{
-  gsap.from('.banner-fresh .banner-photo',{scale:1.04,duration:1.2,ease:'power2.out',clearProps:'scale'});
+  gsap.from('.banner-fresh .range-media',{scale:1.04,duration:1.2,ease:'power2.out',clearProps:'scale'});
   if (!mobile.matches) {
     gsap.from('.banner-fresh .banner-copy > div > *',{y:22,autoAlpha:0,duration:.6,stagger:.08,ease:'power2.out',clearProps:'transform,opacity,visibility'});
     gsap.from('.banner-fresh h1 .line-wide > span',{yPercent:110,duration:.8,stagger:.1,delay:.15,ease:'power3.out',clearProps:'transform'});

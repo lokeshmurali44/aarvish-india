@@ -37,7 +37,7 @@ function buildBanners(mobile, {landing, exitDown, slow, covered}) {
   const rail = gsap.utils.toArray('.banner-rail a');
   const edge = intro.querySelector('.wipe-edge');
   const last = banners.length - 1;
-  const image = i => banners[i].querySelector('.banner-photo');
+  const image = i => banners[i].querySelector('.range-media, .banner-photo');
   const copy = i => banners[i].querySelector('.banner-copy');
   // Only the lines shown on this screen (two on phones, three on larger screens). Animating the
   // hidden set too would make the last heading's rise run past the end of the timeline, so the

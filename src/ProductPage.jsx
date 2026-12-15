@@ -18,15 +18,19 @@ const formsLink = n => n > 1 ? 'See the ' + (['two', 'three', 'four'][n - 2] || 
 
 function Hero({page}) {
   const {hero} = page;
-  return <section className={'page-hero page-hero-' + page.id} aria-labelledby="page-title">
+  return <section className={'page-hero range-art range-' + page.id} aria-labelledby="page-title">
     <div className="wrap page-hero-copy">
       <p className="eyebrow">{page.eyebrow}</p>
       <h1 id="page-title"><Lines wide={page.heading} phone={page.headingPhone}/></h1>
       <p className="lead">{page.lead}</p>
       <div className="actions"><a className="button" href="#contact" data-enquiry={page.enquiry.product}>Request bulk pricing</a><a className="text-link" href="#forms">{formsLink(page.forms.products.length)}</a></div>
     </div>
-    <figure className="page-hero-photo">
-      <picture>{hero.phoneImage && <source media="(max-width:767px)" srcSet={imageSource(hero.phoneImage)} width="1037" height="847"/>}<img src={imageSource(hero.image)} width="1672" height="941" alt={hero.alt} fetchPriority="high"/></picture>
+    <figure className="page-hero-photo range-media">
+      <picture>
+        <source media="(min-width:768px) and (orientation:landscape), (min-width:1101px)" srcSet={imageSource('catalogue-' + page.id + '.jpg')}/>
+        <source media="(max-width:767px)" srcSet={imageSource('catalogue-' + page.id + '-phone.webp')}/>
+        <img src={imageSource(hero.image)} width="1672" height="941" alt={hero.alt} fetchPriority="high"/>
+      </picture>
     </figure>
     <dl className="wrap facts">{page.facts.map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
   </section>;

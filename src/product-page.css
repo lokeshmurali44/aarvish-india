@@ -10,11 +10,15 @@
 .page-hero h1 { color:#16452d; font-size:clamp(44px,4.9vw,78px); line-height:1.04; letter-spacing:-.03em; }
 .page-hero .lead { max-width:40ch; font-size:clamp(1rem,1.35vw,1.15rem); margin:22px 0 30px; }
 .page-hero .actions { gap:24px; }
-/* The photo fills the banner edge to edge and is placed as on the home page's cardamom banner,
-   so the bowl, the oil and the powder all stay in view on the right. */
 .page-hero-photo { position:absolute; z-index:2; inset:0; margin:0; }
 .page-hero-photo img { width:100%; height:100%; object-fit:cover; object-position:88% 50%; }
 
+/* Match the landscape source in Hero. Keep the still life clear of the facts row. */
+@media (min-width:768px) and (orientation:landscape), (min-width:1101px) {
+  .page-hero::after { content:none; }
+  .page-hero .lead, .page-hero .actions { max-width:min(43%,40ch); }
+  .page-hero h1 { font-size:clamp(36px,4.9vw,74px); }
+}
 /* Each heading line is its own mask for the rising-text reveal (product.js). */
 .page-hero h1 .line { display:block; width:max-content; white-space:nowrap; overflow:hidden; padding:0 .08em .1em 0; margin:0 -.08em -.1em 0; }
 .page-hero h1 .line > span { display:inline-block; }
@@ -22,10 +26,15 @@
 
 /* Breadcrumb: a quiet way back home above the eyebrow. */
 
-/* Key facts: one row of four, divided by fine gold rules. */
-.facts { position:relative; z-index:3; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin:0 auto 36px; padding-top:22px; border-top:1px solid #c28c1773; }
+.product-intro, .product-page {
+  --catalogue-stroke:#9E6500;
+  --catalogue-rule:1px solid var(--catalogue-stroke);
+}
+
+/* Key facts */
+.facts { position:relative; z-index:3; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin:0 auto 36px; padding-top:22px; border-top:var(--catalogue-rule); }
 .facts div { padding-inline:0 20px; }
-.facts div + div { padding-left:20px; border-left:1px solid #c28c1755; }
+.facts div + div { padding-left:20px; border-left:var(--catalogue-rule); }
 .facts dt { font-size:.72rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--brass); }
 .facts dd { margin:6px 0 0; font:400 clamp(18px,1.5vw,22px)/1.25 var(--display); color:#16452d; }
 
@@ -62,7 +71,7 @@
 .forms .section-head { text-align:center; margin-inline:auto; }
 .forms .section-head h2 { margin-inline:auto; }
 .forms .ornament { margin-bottom:24px; }
-.form-card { display:flex; flex-direction:column; }
+.form-card { --catalogue-rule:0.5px solid var(--catalogue-stroke); display:flex; flex-direction:column; }
 .form-card-art { padding:8px; }
 .form-card-art img { aspect-ratio:4/3; height:auto; }
 .form-card-art img { width:100%; height:100%; object-fit:cover; transition:transform .6s cubic-bezier(.2,.8,.2,1); }
@@ -70,8 +79,8 @@
 .form-card-body { display:flex; flex-direction:column; flex:1; padding:22px 0 0; }
 
 .form-card-form { margin:6px 0 18px; color:var(--ink); }
-.form-card dl { margin:0 0 24px; border-top:1px solid var(--line); }
-.form-card dl div { display:grid; grid-template-columns:minmax(110px,.8fr) 1fr; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); font-size:.95rem; }
+.form-card dl { margin:0 0 24px; border-top:var(--catalogue-rule); }
+.form-card dl div { display:grid; grid-template-columns:minmax(110px,.8fr) 1fr; gap:12px; padding:10px 0; border-bottom:var(--catalogue-rule); font-size:.95rem; }
 .form-card dt { font-weight:700; }
 .form-card dd { margin:0; }
 .form-card .button { margin-top:auto; align-self:flex-start; }
@@ -79,12 +88,12 @@
 /* How it reaches you: four numbered steps, each with a gold rule that draws across (product.js). */
 .step-list { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(20px,2.4vw,36px); }
 .step-number { --rule:1; display:block; position:relative; font:400 clamp(40px,4vw,56px)/1 var(--display); color:var(--gold); padding-bottom:16px; margin-bottom:18px; }
-.step-number::after { content:""; position:absolute; left:0; right:0; bottom:0; height:1px; background:#c28c17aa; transform:scaleX(var(--rule)); transform-origin:left; }
+.step-number::after { content:""; position:absolute; left:0; right:0; bottom:0; height:1px; background:var(--catalogue-stroke); transform:scaleX(var(--rule)); transform-origin:left; }
 .step-list h3 { font-size:clamp(21px,1.8vw,26px); }
 .step-list p { margin:10px 0 0; color:var(--ink); }
 
 /* More from Aarvish India: the other categories as picture cards. */
-.more { padding-top:clamp(64px,8vw,110px); border-block:1px solid var(--line); }
+.more { padding-top:clamp(64px,8vw,110px); border-block:var(--catalogue-rule); }
 .more-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(16px,2vw,28px); }
 .more-card { display:grid; gap:6px; text-decoration:none; }
 .more-card-art { display:block; aspect-ratio:16/10; overflow:hidden; margin-bottom:10px; background:#e2b687; }
@@ -114,19 +123,28 @@
 }
 
 @media (max-width:767px) {
-  .page-hero { min-height:0; grid-template-rows:auto auto auto; }
-  .page-hero-copy { padding-block:110px 0; }
+  .page-hero { min-height:100svh; grid-template-rows:auto 1fr auto; }
+  .page-hero::after { content:none; }
+  .page-hero-copy { padding-block:clamp(86px,11svh,110px) 0; }
   .page-hero-copy > * { max-width:none; }
-  .page-hero h1 { font-size:34px; line-height:40px; }
+  .page-hero h1 { font-size:min(8.5vw,34px); line-height:1.16; }
   .page-hero h1 .line-wide { display:none; }
   .page-hero h1 .line-phone { display:block; width:auto; white-space:normal; }
-  .page-hero .lead { margin:14px 0 24px; }
-  .page-hero .actions { gap:8px 18px; }
-  /* The taller phone crop fills the space under the buttons, its edges fading into the beige. */
-  .page-hero-photo { position:relative; inset:auto; height:min(108vw, 470px); margin-top:-6px;
-    -webkit-mask-image:linear-gradient(transparent,#000 15%,#000 85%,transparent); mask-image:linear-gradient(transparent,#000 15%,#000 85%,transparent); }
-  .page-hero-photo img { object-position:50% 62%; -webkit-mask-image:none; mask-image:none; }
-  .facts { grid-template-columns:1fr 1fr; gap:16px 0; margin:0 16px 28px; padding-top:18px; }
+  .page-hero .lead { margin:12px 0 18px; }
+  .page-hero .actions { gap:8px 12px; }
+  .page-hero .actions .button { padding-inline:14px; }
+  /* The middle row follows the product's natural height. Extend only the
+     empty portions of the same photo behind the copy and specifications. */
+  .page-hero-photo {
+    position:relative; inset:auto; align-self:center; mask-image:none;
+    height:var(--product-height); margin-block:16px;
+  }
+  .facts { grid-template-columns:1fr 1fr; gap:14px 0; margin:0 16px 20px; padding-top:16px; }
+  .facts::before {
+    content:""; position:absolute; inset:0 -16px -20px; z-index:-1; pointer-events:none;
+    background:linear-gradient(to bottom, transparent 0px, rgb(236 180 125 / 50%) 18px, #ECB47D 100%);
+  }
+  .facts dt { color:#654313; }
   .facts div { padding-right:12px; }
   .facts div:nth-child(3) { padding-left:0; border-left:0; }
   .facts dd { font-size:18px; }
@@ -144,6 +162,19 @@
   .step-number { grid-row:1 / span 2; font-size:40px; padding-bottom:10px; margin:0; align-self:start; }
   .step-list p { margin-top:6px; }
   .more-cards { gap:28px; }
+}
+
+@media (max-width:359px), (max-width:767px) and (max-height:760px) {
+  .page-hero-copy { padding-top:78px; }
+  .page-hero h1 { font-size:min(8vw,30px); }
+  .page-hero .lead { font-size:14px; line-height:1.4; margin:8px 0 12px; }
+  .page-hero .actions { column-gap:8px; }
+  .page-hero .actions a { font-size:14px; }
+  .page-hero .actions .button { padding-inline:9px; }
+  .page-hero-photo { margin-block:6px; }
+  .facts { gap:8px 0; padding-top:10px; margin-bottom:12px; }
+  .facts dd { font-size:16px; margin-top:4px; }
+  .facts div + div { padding-left:12px; }
 }
 
 @media (prefers-reduced-motion:reduce) {
@@ -177,20 +208,20 @@
 
 /* The product photos' gold frame draws around them as the forms scroll in (--draw, product.js),
    in place of the home page's timed draw. */
-.form-card-art.image-frame::before { animation:none; clip-path:inset(0 calc((1 - var(--draw,1)) * 100%) calc((1 - var(--draw,1)) * 100%) 0); }
+.form-card-art.image-frame::before { border:var(--catalogue-rule); animation:none; clip-path:inset(0 calc((1 - var(--draw,1)) * 100%) calc((1 - var(--draw,1)) * 100%) 0); }
 
 /* Phones: the steps run down the page as a timeline. A gold line on the left joins numbered
    circles and draws downward as the visitor scrolls (--journey, product.js); each number fills
    in when the line reaches it. */
 @media (max-width:767px) {
-  .step-list { display:block; position:relative; padding-left:58px; }
+  .step-list { --gold:var(--catalogue-stroke); display:block; position:relative; padding-left:58px; }
   .step-list::before, .step-list::after { content:""; position:absolute; left:20px; top:20px; bottom:20px; width:1px; }
   .step-list::before { background:var(--line); }
-  .step-list::after { background:var(--gold); transform:scaleY(var(--journey,1)); transform-origin:top; }
+  .step-list::after { background:var(--catalogue-stroke); transform:scaleY(var(--journey,1)); transform-origin:top; }
   .step-list li { display:block; position:relative; }
   .step-list li + li { margin-top:40px; }
   .step-list .step-number { --lit:1; position:absolute; left:-58px; top:0; z-index:1; display:grid; place-items:center; width:41px; height:41px; margin:0; padding:0;
-    border:1px solid var(--gold); border-radius:50%; font-size:17px; line-height:1;
+    border:var(--catalogue-rule); border-radius:50%; font-size:17px; line-height:1;
     color:color-mix(in srgb, var(--paper) calc(var(--lit) * 100%), var(--gold)); background:color-mix(in srgb, var(--gold) calc(var(--lit) * 100%), var(--paper)); }
   .step-list .step-number::after { display:none; }
   .step-photo { margin-bottom:16px; }
@@ -198,7 +229,8 @@
 
 /* Section heads: the home page's gold ornament above each eyebrow (centred only over the forms),
    and the heading inside a mask so it can rise into view each time its section lands. */
-.section-head .ornament { grid-column:1/-1; margin:0 0 22px; }
+.section-head .ornament { color:var(--catalogue-stroke); grid-column:1/-1; margin:0 0 22px; }
+.section-head .ornament::before, .section-head .ornament::after { height:1px; }
 .forms .section-head .ornament { margin-inline:auto; }
 .section-head h2 { overflow:hidden; padding-bottom:.08em; margin-bottom:-.08em; }
 .section-head h2 .rise { display:block; }
@@ -212,25 +244,8 @@
     padding-block:clamp(40px,7vh,96px); }
   .product-page > .more { min-height:calc(100svh - var(--footer,101px)); }
   .product-page > .trade { padding-block:clamp(24px,5vh,96px); }
-  /* The hero is exactly one screen too, its copy spaced by the screen height. */
-  .page-hero { height:100vh; height:100svh; min-height:0; max-height:960px; }
   .page-hero-copy { padding-block:clamp(96px,18vh,150px) clamp(24px,6vh,56px); }
   .page-hero h1 { font-size:clamp(40px,min(4.9vw,8.4vh),78px); }
-  /* Screens wider than the photo (16:9): rather than stretching across and pulling the bowl in
-     under the heading, the photo keeps the full height and sits against the right edge, fading
-     into the beige on its left, and the heading is sized to end before the bowl. */
-  /* Narrower than 16:9: the photo is drawn a little smaller in the bottom-right corner, its top
-     and left edges fading into the beige, so the bowl sits below and right of the centred heading. */
-  @media (max-aspect-ratio:16/9) {
-    .page-hero-photo img { position:absolute; right:0; bottom:0; left:auto; top:auto; width:auto; max-width:none; height:88%; object-fit:cover;
-      -webkit-mask-image:linear-gradient(90deg, transparent, #000 18%), linear-gradient(transparent, #000 14%); -webkit-mask-composite:source-in;
-      mask-image:linear-gradient(90deg, transparent, #000 18%), linear-gradient(transparent, #000 14%); mask-composite:intersect; }
-  }
-  @media (min-aspect-ratio:16/9) {
-    .page-hero-photo img { position:absolute; inset:0 0 0 auto; width:auto; max-width:none; height:100%; object-fit:cover;
-      -webkit-mask-image:linear-gradient(90deg, transparent, #000 18%); mask-image:linear-gradient(90deg, transparent, #000 18%); }
-    .page-hero h1 { font-size:clamp(40px,min(4.9vw,8.4vh,calc((100vw - min(102.2svh,981px) - 40px - max(24px,50vw - 600px)) / 8.1)),78px); }
-  }
   .facts { margin-bottom:clamp(20px,4.5vh,36px); padding-top:clamp(14px,2.6vh,22px); }
   .product-page .section-head { margin-bottom:clamp(20px,4.5vh,52px); }
   .product-page .section-head h2 { font-size:clamp(30px,min(3.6vw,6.4vh),52px); }
@@ -278,11 +293,4 @@
   /* The picture keeps its 4:3 shape and takes the height the heading leaves. */
   .form-cards-1 .form-card-art { justify-self:end; width:min(100%, calc((100svh - 300px) * 4 / 3)); }
   .form-cards-1 .form-card-art img { aspect-ratio:4/3; flex:none; width:100%; height:auto; }
-}
-
-/* Phones: pepper, moringa and nutrition have no phone crop of their own. Their products sit in the
-   right half of the wide photo, so the frame is anchored there and a little shorter to fit them all. */
-@media (max-width:767px) {
-  .page-hero:not(.page-hero-cardamom) .page-hero-photo { height:min(96vw, 420px); }
-  .page-hero:not(.page-hero-cardamom) .page-hero-photo img { object-position:95% 60%; }
 }

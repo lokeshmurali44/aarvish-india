@@ -9,18 +9,20 @@ const set = (title, kind) => title.map(l => <span key={kind + l} className={'lin
 const lines = (title, phone) => [...set(title, 'wide'), ...set(phone, 'phone')];
 // Hero banners, shown in this order. The last one hands the pod over to the scroll journey.
 const banners = [
-  {id:'fresh', image:'hero-cardamom-range.jpg', phoneImage:'hero-cardamom-range-phone.webp', label:'Cardamom', alt:'Whole green cardamom pods, a bowl of ground cardamom, and a glass vial of pale yellow cardamom oil', title:['Green','cardamom','from Idukki'], phone:['Green cardamom','from Idukki'], lead:'Choose whole pods, husk-free powder or steam-distilled oil for bulk orders.', href:'cardamom/', cta:'Explore cardamom'},
-  {id:'pepper', label:'Pepper', alt:'Black peppercorns in a stone bowl beside a fresh green pepper spike and white peppercorns in a brass dish', title:['Black gold','from Idukki','& Wayanad'], phone:['Black gold from','Idukki & Wayanad'], lead:'Black pepper MG 1, whole white pepper and green peppercorns in brine from Idukki and Wayanad.', href:'pepper/', cta:'Explore pepper'},
-  {id:'moringa', label:'Moringa powder', alt:'Moringa powder in a stoneware bowl beside fresh moringa leaves and green capsules in a brass dish', title:['Moringa','grown in','Tamil Nadu'], phone:['Moringa grown','in Tamil Nadu'], lead:'Shade-dried moringa powder and vegan HPMC capsules for bulk trade.', href:'moringa/', cta:'Explore moringa'},
-  {id:'nutrition', label:'Nutrition mix', alt:'Breakfast porridge in a terracotta bowl beside a brass bowl of multigrain nutrition mix', title:['Nourishing','blends, ready','for bulk'], phone:['Nourishing blends,','ready for bulk'], lead:'Premium Nutrition Mix of grains, millets, pulses and nuts, packed in 5 to 25 kg sizes.', href:'nutrition/', cta:'Explore nutrition'},
+  {id:'fresh', product:'cardamom', label:'Cardamom', alt:'Whole green cardamom pods, a bowl of ground cardamom, and a glass vial of pale yellow cardamom oil', title:['Green','cardamom','from Idukki'], phone:['Green cardamom','from Idukki'], lead:'Choose whole pods, husk-free powder or steam-distilled oil for bulk orders.', href:'cardamom/', cta:'Explore cardamom'},
+  {id:'pepper', product:'pepper', label:'Pepper', alt:'Black peppercorns in a stone bowl beside a fresh green pepper spike and white peppercorns in a brass dish', title:['Black gold','from Idukki','& Wayanad'], phone:['Black gold from','Idukki & Wayanad'], lead:'Black pepper MG 1, whole white pepper and green peppercorns in brine from Idukki and Wayanad.', href:'pepper/', cta:'Explore pepper'},
+  {id:'moringa', product:'moringa', label:'Moringa powder', alt:'Moringa powder in a stoneware bowl beside fresh moringa leaves and green capsules in a brass dish', title:['Moringa','grown in','Tamil Nadu'], phone:['Moringa grown','in Tamil Nadu'], lead:'Shade-dried moringa powder and vegan HPMC capsules for bulk trade.', href:'moringa/', cta:'Explore moringa'},
+  {id:'nutrition', product:'nutrition', label:'Nutrition mix', alt:'Breakfast porridge in a terracotta bowl beside a brass bowl of multigrain nutrition mix', title:['Nourishing','blends, ready','for bulk'], phone:['Nourishing blends,','ready for bulk'], lead:'Premium Nutrition Mix of grains, millets, pulses and nuts, packed in 5 to 25 kg sizes.', href:'nutrition/', cta:'Explore nutrition'},
   {id:'cardamom', image:'hero-product-range.jpg', label:'Our origins', alt:'A brass bowl of green cardamom beside black peppercorns, moringa powder and multigrain nutrition mix', title:['India’s','spices and','superfoods'], phone:['India’s spices','and superfoods'], lead:'Trace the origins of our cardamom, pepper, moringa powder and nutrition mix.', href:'#origin', cta:'Discover our origins'}
 ];
 function Banners() {
   return <section className="banners" aria-label="Featured products">
-    {banners.map((b,i)=><article key={b.id} id={'banner-'+b.id} className={'banner banner-'+b.id}>
-      <div className="banner-media">
-        {/* A taller crop of the photo, where there is one, fills the taller photo area on phones. */}
-        <picture>{b.phoneImage && <source media="(max-width:767px)" srcSet={imageSource(b.phoneImage)} width="1037" height="847"/>}<img className="banner-photo" src={imageSource(b.image ?? 'hero-'+b.id+'.jpg')} width="1672" height="941" alt={b.alt} fetchPriority={i===0?'high':undefined}/></picture>
+    {banners.map((b,i)=><article key={b.id} id={'banner-'+b.id} className={'banner banner-'+b.id+(b.product?' range-art range-'+b.product:'')}>
+      <div className={b.product ? "banner-media range-media" : "banner-media"}>
+        <picture>
+          {b.product && <source media="(max-width:767px)" srcSet={imageSource('catalogue-'+b.product+'-phone.webp')}/>}
+          <img className="banner-photo" src={imageSource(b.image ?? 'catalogue-'+b.product+'.jpg')} width="1672" height="941" alt={b.alt} fetchPriority={i===0?'high':undefined}/>
+        </picture>
         {b.id==='cardamom' && <img className="rim-pod" src={imageSource('travel-pod.png')} alt="" aria-hidden="true"/>}
       </div>
       <div className="wrap banner-copy"><div>

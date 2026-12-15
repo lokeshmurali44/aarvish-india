@@ -177,7 +177,14 @@ function scrollAnimation() {
     const stops = phone
       ? phoneStops
       : () => [...pick(['#forms', '#process', '#contact', '.more']).map(top), bottom()];
-    const first = ScrollTrigger.create({start: 0, end: () => top(document.querySelector('#farm'))});
+    // On phones, reveal the entire facts grid before moving on to the farm.
+    // The hero's bottom padding gives the last row room above the screen edge.
+    const hero = document.querySelector('.page-hero');
+    const first = ScrollTrigger.create({start: 0, end: () => {
+      const heroEnd = top(hero) + hero.offsetHeight;
+      if (phone && heroEnd > innerHeight) return heroEnd - innerHeight;
+      return top(document.querySelector('#farm'));
+    }});
     const stepper = stepThrough(first, 2, {landing: () => stops().map(y => Math.min(y, bottom())).sort((x, y) => x - y)});
     // Opened at one product (cardamom/#form-oil): stay there rather than settle on a section.
     if (arrival) dispatchEvent(new Event('catalogue-navigation'));
@@ -235,12 +242,11 @@ function scrollAnimation() {
   media.add('(min-width:768px)', () => {
     gsap.timeline({scrollTrigger: {trigger: '.page-hero', start: 'top top', end: 'bottom top', scrub: .4}})
       .to('.page-hero-copy', {yPercent: -18, autoAlpha: .15, ease: 'none'}, 0)
-      .to('.page-hero-photo', {yPercent: 10, scale: 1.05, ease: 'none'}, 0);
+      .to('.page-hero-photo', {yPercent: 3, scale: 1.03, ease: 'none'}, 0);
   });
   media.add('(max-width:767px)', () => {
     // Phones: the copy sits above the photo; it lifts and fades as it leaves the top of the screen.
     gsap.to('.page-hero-copy', {y: -40, autoAlpha: .2, ease: 'none', scrollTrigger: {trigger: '.page-hero-copy', start: 'top top', end: 'bottom top', scrub: .4}});
-    gsap.to('.page-hero-photo', {yPercent: 8, scale: 1.04, ease: 'none', scrollTrigger: {trigger: '.page-hero-photo', start: 'top 40%', end: 'bottom top', scrub: .4}});
   });
 
   // Framed photos drift a little slower than the page.

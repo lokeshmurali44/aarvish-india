@@ -401,14 +401,9 @@ main { position:relative; }
 /* Desktop: a larger top-bar logo (phones keep 145px). */
 @media(min-width:768px){ .nav img { width:170px; } }
 
-/* Phone menu: an edge-to-edge panel in the banner beige, carrying the same faint colour wash as
-   the banner currently shown (warmer on pepper, greener on moringa). */
-.intro { --menu-wash:transparent; }
-.intro:has(.banner-rail a[href="#banner-moringa"][aria-current]) { --menu-wash:#6e963c17; }
-.intro:has(.banner-rail a[href="#banner-pepper"][aria-current]) { --menu-wash:#b4642814; }
-.intro:has(.banner-rail a[href="#banner-cardamom"][aria-current]) { --menu-wash:#8c963c0f; }
+/* Shared mobile menu panel. */
 @media(max-width:767px){
-  .intro .site-header nav:not([hidden]) { background:linear-gradient(var(--menu-wash),var(--menu-wash)), linear-gradient(#ecc89f,#e4ba8c); width:100vw; margin-inline:calc(50% - 50vw); padding-inline:max(16px, calc(50vw - 50% + 4px)); border-bottom:2px solid #c28c1766; box-shadow:0 14px 24px #5a3c1633; }
+  .intro .site-header nav:not([hidden]) { background:#E3B686; width:100vw; margin-inline:calc(50% - 50vw); padding-inline:max(16px, calc(50vw - 50% + 4px)); border-bottom:0; box-shadow:0 14px 24px #5a3c1633; }
 }
 
 /* The pinned banners clip their edges and can never be nudged sideways (focus or scrollIntoView). */
@@ -487,7 +482,6 @@ html.steps-hold { touch-action:none; touch-action:pinch-zoom; overscroll-behavio
   .banner .lead { margin-bottom:24px; }
 }
 
-.banner-fresh .banner-photo { object-position:88% 50%; }
 .banner-cardamom .banner-photo {
   position:absolute;
   inset:0;
@@ -508,16 +502,6 @@ html.steps-hold { touch-action:none; touch-action:pinch-zoom; overscroll-behavio
   .banner-cardamom .lead { max-width:42ch; }
   .banner-cardamom .banner-photo { max-height:89vw; }
 }
-@media (max-width:767px) {
-  .banner-fresh .banner-photo {
-    /* Centred with margins, not translate: the opening zoom (main.js) clears transforms when it ends. */
-    inset:0; margin-block:auto;
-    height:min(100%, 128vw); object-position:50% 62%;
-    /* Its own top and bottom edges fade into the banner colour, like the photo box around it. */
-    -webkit-mask-image:linear-gradient(transparent,#000 16%,#000 84%,transparent); mask-image:linear-gradient(transparent,#000 16%,#000 84%,transparent);
-  }
-}
-
 /* Products menu in the header: a button with an arrow that opens every category. */
 .products-menu { position:relative; }
 .products-toggle { display:inline-flex; align-items:center; gap:6px; padding:0; border:0; background:none; color:inherit; font:inherit; cursor:pointer; }
@@ -556,7 +540,8 @@ html.steps-hold { touch-action:none; touch-action:pinch-zoom; overscroll-behavio
 .nav nav .is-current { color:var(--green); font-weight:600; text-decoration:underline; text-decoration-color:var(--gold); text-decoration-thickness:2px; text-underline-offset:8px; }
 .products-panel li a[aria-current="page"] { background:#efe4cc; box-shadow:inset 3px 0 0 var(--gold); }
 @media (max-width:767px) {
-  .nav nav .is-current { text-decoration:none; box-shadow:inset 3px 0 0 var(--gold); background:#efe4cc80; border-radius:4px; }
+  .nav nav .is-current { text-decoration:none; background:#efe4cc80; border-radius:4px; }
+  .products-panel li a[aria-current="page"] { box-shadow:none; }
 }
 
 /* Footer social icons: round outlined buttons that fill green on hover. */
@@ -570,3 +555,119 @@ html.steps-hold { touch-action:none; touch-action:pinch-zoom; overscroll-behavio
 /* "View full details →": the arrow nudges forward on hover. */
 .button-arrow { display:inline-block; margin-left:8px; transition:translate .25s ease; }
 .button:hover .button-arrow { translate:4px 0; }
+
+/* Photo framing shared by the catalogue and the first four homepage banners. */
+@media (min-width:768px) and (orientation:landscape), (min-width:1101px) {
+  .range-media { container-type:size; }
+  /* Extend the wall and tabletop around the products without fading the photograph.
+     The right 63% of a 1672 x 941 photo is 1.12 times its natural height. */
+  .range-media picture {
+    position:absolute; inset:0;
+    --photo-height:min(56.28cqw, 105cqh);
+    border-image-slice:20% 63% 18% 0 fill;
+    border-image-width:calc(50% - .30 * var(--photo-height)) calc(1.12 * var(--photo-height)) calc(50% - .32 * var(--photo-height)) 0;
+  }
+  .range-pepper picture { border-image-source:url('/catalogue-pepper.jpg'); }
+  .range-nutrition picture { border-image-source:url('/catalogue-nutrition.jpg'); }
+  .range-cardamom picture {
+      --photo-height:min(50.65cqw, 100cqh, 880px);
+      --right-space:max(7.4cqw, 50cqw - 648px);
+    border-image-source:url('/catalogue-cardamom.jpg');
+      border-image-slice:20% 4.5% 18% 37% fill;
+      border-image-width:calc(50% - .30 * var(--photo-height)) calc(var(--right-space) + .08 * var(--photo-height)) calc(50% - .32 * var(--photo-height)) calc(100% - var(--right-space) - 1.12 * var(--photo-height));
+    }
+    .page-hero.range-cardamom picture {
+      /* Give the longer catalogue heading room on large displays. */
+      --right-space:max(7.4cqw, 50cqw - 690px);
+      --photo-height:min(50.65cqw, 100cqh, 690px);
+  }
+  .range-moringa picture {
+      --photo-height:min(48cqw, 96cqh, 805px);
+      --right-space:max(6.2cqw, 50cqw - 740px);
+    border-image-source:url('/catalogue-moringa.jpg');
+      --wall:calc(56% - .45 * var(--photo-height));
+      --table:calc(44% - .32 * var(--photo-height));
+      border-image-slice:5% .18% 18% 37% fill;
+      border-image-width:var(--wall) calc(var(--right-space) + .0032 * var(--photo-height)) var(--table) calc(100% - var(--right-space) - 1.12 * var(--photo-height));
+    }
+    /* Soften the background extension beyond the tip of the sprig. */
+    .range-moringa .range-media picture::before {
+      content:""; position:absolute; inset:0 0 0 auto; width:calc(var(--right-space) + 22px);
+      border-image-source:inherit;
+      border-image-slice:5% 85% 18% 0 fill;
+      border-image-width:var(--wall) 0 var(--table) 0;
+      backdrop-filter:blur(16px);
+      mask-image:linear-gradient(to right,transparent,black 42px), radial-gradient(ellipse 24px 36px at 0 calc(56% - .16 * var(--photo-height)), transparent 85%, black); mask-composite:intersect;
+  }
+  /* Carry the sunlit plaster from Cardamom across the desktop navigation.
+     Blend the wall back into each photograph above the products. */
+  .range-art:where(:not(.range-cardamom)) .range-media picture::after {
+    content:""; position:absolute; inset:0 0 auto;
+    height:min(23cqh,200px);
+    background:url('/catalogue-cardamom.jpg') left top / 145% auto no-repeat;
+    mask-image:linear-gradient(black 54px,transparent);
+  }
+  /* Keep the tall sprig on the right entirely visible. */
+  .range-moringa .range-media picture::after {
+    height:calc(50cqh - .33 * var(--photo-height));
+    mask-image:linear-gradient(black 54px,transparent),
+      linear-gradient(to right,black calc(100% - .36 * var(--photo-height)),transparent calc(100% - .30 * var(--photo-height)));
+    mask-composite:intersect;
+  }
+  /* Keep the responsive image and its alt text available to screen readers. */
+  .range-media img { clip-path:inset(50%); }
+}
+@media (max-width:767px) {
+  .range-media picture {
+    --wall:max(480px,60svh);
+    --table:max(260px,35svh);
+    position:absolute; inset:calc(-1 * var(--wall)) 0 calc(-1 * var(--table));
+    border-image-width:var(--wall) 0 var(--table);
+  }
+  .range-media img { position:absolute; clip-path:inset(50%); }
+  .range-cardamom picture {
+    border-image-source:url('/catalogue-cardamom-phone.webp');
+    border-image-slice:51% 0 22% fill;
+  }
+  .range-cardamom { --product-height:63vw; }
+  .range-pepper picture {
+    border-image-source:url('/catalogue-pepper-phone.webp');
+    border-image-slice:47% 0 23% fill;
+  }
+  .range-pepper { --product-height:70.2vw; }
+  .range-moringa picture {
+    border-image-source:url('/catalogue-moringa-phone.webp');
+    border-image-slice:48% 0 19% fill;
+  }
+  .range-moringa { --product-height:46.2vw; }
+  .range-nutrition picture {
+    border-image-source:url('/catalogue-nutrition-phone.webp');
+    border-image-slice:50% 0 21% fill;
+  }
+  .range-nutrition { --product-height:67.4vw; }
+}
+@media (max-width:767px) and (max-height:700px) {
+  /* Trim the empty space above and below the bowls on short screens. */
+  .range-pepper picture { border-image-slice:48% 0 24% fill; }
+  .range-pepper { --product-height:65.5vw; }
+  .range-nutrition picture { border-image-slice:51% 0 23% fill; }
+  .range-nutrition { --product-height:60.4vw; }
+}
+
+.banner.range-art::after { content:none; }
+@media (max-width:767px) {
+  .banner .range-media {
+    overflow:visible; mask-image:none; flex:none; min-height:0;
+    height:var(--product-height); margin-block:auto;
+  }
+  .banner.range-art { padding-bottom:48px; }
+  .banner.range-art .banner-copy { padding-bottom:12px; }
+  .banner.range-art .actions { gap:8px 12px; }
+  .banner.range-art .button { padding-inline:14px; }
+}
+@media (max-width:767px) and (max-height:740px) {
+  .banner.range-art .banner-copy { padding-top:82px; }
+  .banner.range-art :is(h1,h2) { font-size:min(8vw,30px); line-height:1.15; }
+  .banner.range-art .lead { margin-block:10px 14px; font-size:15px; }
+  .banner.range-art .actions a { font-size:14px; }
+}
