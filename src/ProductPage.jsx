@@ -99,7 +99,7 @@ export function ProductPage({page, onReady}) {
   return <>
 <a className="skip" href="#main">Skip to content</a>
 <div className="intro product-intro">
-<SiteHeader home={HOME}/>
+<SiteHeader home={HOME} current={page.id}/>
 <Hero page={page}/>
 </div>
 <main id="main" className={'product-page product-' + page.id} onClick={event => {const link = event.target.closest('[data-enquiry]'); if (link) setEnquiryProduct(link.dataset.enquiry);}}>

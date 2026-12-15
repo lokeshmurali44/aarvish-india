@@ -71,7 +71,7 @@ export async function submitEnquiry(event, cleared) {
 // A category with its own page links there; the others open their section on the home page.
 // Small product photos for the list (the banner photos are far larger than it needs).
 const MENU_THUMBS={cardamom:'pods.jpg',pepper:'black.jpg',moringa:'moringa.jpg',nutrition:'nutrition.jpg'};
-function ProductsMenu({home}) {
+function ProductsMenu({home,current}) {
   const [open,setOpen]=useState(false);
   const box=useRef(null), hover=useRef(0);
   useEffect(()=>{
@@ -86,16 +86,17 @@ function ProductsMenu({home}) {
   const leave=()=>{if(desktop()){clearTimeout(hover.current);hover.current=setTimeout(()=>setOpen(false),180);}};
   return <div className={'products-menu'+(open?' is-open':'')} ref={box} onMouseEnter={enter} onMouseLeave={leave}
     onBlur={event=>{if(!box.current.contains(event.relatedTarget))setOpen(false);}}>
-    <button type="button" className="products-toggle" aria-expanded={open} aria-controls="products-list" onClick={()=>setOpen(!open)}>Products<svg aria-hidden="true" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="m2.5 4.5 3.5 3.5 3.5-3.5"/></svg></button>
+    <button type="button" className={'products-toggle'+(current?' is-current':'')} aria-expanded={open} aria-controls="products-list" onClick={()=>setOpen(!open)}>Products<svg aria-hidden="true" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="m2.5 4.5 3.5 3.5 3.5-3.5"/></svg></button>
     <div id="products-list" className="products-panel">
-      <ul>{others.map(([id,name,text,image])=><li key={id}><a href={hasPage(id)?home+id+'/':home+'#'+id} onClick={()=>setOpen(false)}>
+      <ul>{others.map(([id,name,text,image])=><li key={id}><a href={hasPage(id)?home+id+'/':home+'#'+id} aria-current={id===current?'page':undefined} onClick={()=>setOpen(false)}>
         <img src={imageSource(MENU_THUMBS[id]||image)} alt="" width="64" height="48" loading="lazy"/><span><strong>{name}</strong><small>{text}</small></span></a></li>)}</ul>
       <a className="products-all" href={home+'#products'} onClick={()=>setOpen(false)}>View all products <span aria-hidden="true">→</span></a>
     </div>
   </div>;
 }
-export function SiteHeader({home=''}) {
-  return <header className="site-header"><div className="wrap nav"><a href={home||"#"} aria-label="Aarvish India home"><img className="nav-logo" width="149" height="52" src={imageSource("logo-nav.png")} alt="Aarvish India"/></a><button hidden id="menu-toggle" aria-controls="main-nav" aria-expanded="false" aria-label="Navigation menu"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path className="hamburger" d="M3 6h18M3 12h18M3 18h18"/><path className="close-menu" d="m5 5 14 14M19 5 5 19"/></svg></button><nav id="main-nav" aria-label="Main navigation"><a href={home||"#"} aria-current={home?undefined:"page"}>Home</a><ProductsMenu home={home}/><a href={home+"#about"}>About us</a><a href={home+"#origin"}>Sourcing</a><a className="button" href="#contact">Trade enquiry ↗</a></nav></div></header>;
+// current: the product page being shown (its id), so the menu can mark where the visitor is.
+export function SiteHeader({home='',current=''}) {
+  return <header className="site-header"><div className="wrap nav"><a href={home||"#"} aria-label="Aarvish India home"><img className="nav-logo" width="149" height="52" src={imageSource("logo-nav.png")} alt="Aarvish India"/></a><button hidden id="menu-toggle" aria-controls="main-nav" aria-expanded="false" aria-label="Navigation menu"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path className="hamburger" d="M3 6h18M3 12h18M3 18h18"/><path className="close-menu" d="m5 5 14 14M19 5 5 19"/></svg></button><nav id="main-nav" aria-label="Main navigation"><a href={home||"#"} aria-current={home?undefined:"page"} className={home?undefined:"is-current"}>Home</a><ProductsMenu home={home} current={current}/><a href={home+"#about"}>About us</a><a href={home+"#origin"}>Sourcing</a><a className="button" href="#contact">Trade enquiry ↗</a></nav></div></header>;
 }
 const DEFAULT_INTRO='Tell us what you need and where it will be delivered. Submit the form and your enquiry is emailed straight to our team.';
 // reset: the product the form returns to after a sent enquiry (a product page keeps its own product).
