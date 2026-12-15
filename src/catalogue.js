@@ -14,10 +14,10 @@ const presentation = [
   ['capsules','Capsules','Capsule shell','Green botanical capsules on a saucer'],
   ['nutrition','Nutrition mix','Bulk sizes','Breakfast porridge beside a dish of nutrition mix']
 ];
-// A product whose category has its own page links to that product on the page; the others ask for
+// A product whose category has its own page links to the top of that page; the others ask for
 // pricing until their page is built.
 function ProductLink({name,asset,category}) {
-  if(hasPage(category)) return h('a',{className:'button',href:category+'/#form-'+asset,'aria-label':'View full details of '+name},'View full details',h('span',{className:'button-arrow','aria-hidden':true},'→'));
+  if(hasPage(category)) return h('a',{className:'button',href:category+'/','aria-label':'View full details of '+name},'View full details',h('span',{className:'button-arrow','aria-hidden':true},'→'));
   return h('a',{className:'button',href:'#contact','data-enquiry':name,'aria-label':'Request bulk pricing for '+name},'Request bulk pricing');
 }
 function SpecList({rows}) {
