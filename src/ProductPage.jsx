@@ -18,7 +18,7 @@ const formsLink = n => n > 1 ? 'See the ' + (['two', 'three', 'four'][n - 2] || 
 
 function Hero({page}) {
   const {hero} = page;
-  return <section className="page-hero" aria-labelledby="page-title">
+  return <section className={'page-hero page-hero-' + page.id} aria-labelledby="page-title">
     <div className="wrap page-hero-copy">
       <p className="eyebrow">{page.eyebrow}</p>
       <h1 id="page-title"><Lines wide={page.heading} phone={page.headingPhone}/></h1>
@@ -50,7 +50,7 @@ function Forms({forms}) {
   return <section id="forms" className="page-section forms" aria-labelledby="forms-title">
     <div className="wrap">
       <header className="section-head"><div className="ornament" aria-hidden="true"><i/></div><p className="eyebrow">{forms.eyebrow}</p><h2 id="forms-title"><span className="rise">{forms.heading}</span></h2></header>
-      <div className="form-cards">{forms.products.map(([name, form, specs], i) =>
+      <div className={"form-cards form-cards-" + forms.products.length}>{forms.products.map(([name, form, specs], i) =>
         <article key={name} className="form-card" id={'form-' + forms.images[i][0].replace('.jpg', '')}>
           <div className="form-card-art image-frame"><img src={imageSource(forms.images[i][0])} width="480" height="360" alt={forms.images[i][1]} loading="lazy" decoding="async"/></div>
           <div className="form-card-body">

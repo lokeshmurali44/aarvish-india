@@ -124,11 +124,11 @@ export function EnquirySection({ready,enquiryProduct,setEnquiryProduct,intro=DEF
 // Aarvish India's social media pages: put each profile's full address in url.
 // An icon is only shown once its address is filled in.
 export const SOCIAL = [
-  {name:'Facebook', url:'', icon:<path d="M13.5 22v-8h2.8l.5-3.5h-3.3V8.4c0-1 .3-1.7 1.8-1.7H17V3.6c-.3 0-1.4-.1-2.6-.1-2.6 0-4.4 1.6-4.4 4.5v2.5H7.2V14H10v8Z"/>},
-  {name:'X', url:'', icon:<path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L2 3h6.4l4.4 5.8Zm-1.1 16.2h1.7L7.4 4.7H5.6Z"/>},
-  {name:'Instagram', url:'', icon:<><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2"/><circle cx="17.3" cy="6.7" r="1.3"/></>},
-  {name:'YouTube', url:'', icon:<path fillRule="evenodd" d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8ZM10 15V9l5.2 3Z"/>},
-  {name:'Telegram', url:'', icon:<path d="M21.5 3.6 2.9 10.8c-1.3.5-1.2 1.3-.2 1.6l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.5-1.5ZM9.9 14.3l-.6 4-1.4-4.6 10.7-6.7Z"/>},
+  {name:'Facebook', url:'https://www.facebook.com/share/19VoCwrrwS/', icon:<path d="M13.5 22v-8h2.8l.5-3.5h-3.3V8.4c0-1 .3-1.7 1.8-1.7H17V3.6c-.3 0-1.4-.1-2.6-.1-2.6 0-4.4 1.6-4.4 4.5v2.5H7.2V14H10v8Z"/>},
+  {name:'X', url:'https://x.com/aarvishindia', icon:<path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L2 3h6.4l4.4 5.8Zm-1.1 16.2h1.7L7.4 4.7H5.6Z"/>},
+  {name:'Instagram', url:'https://www.instagram.com/aarvishindia/', icon:<><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2"/><circle cx="17.3" cy="6.7" r="1.3"/></>},
+  {name:'YouTube', url:'https://www.youtube.com/@AARVISHINDIA', icon:<path fillRule="evenodd" d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8ZM10 15V9l5.2 3Z"/>},
+  {name:'Telegram', url:'https://t.me/aarvishindia', icon:<path d="M21.5 3.6 2.9 10.8c-1.3.5-1.2 1.3-.2 1.6l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.5-1.5ZM9.9 14.3l-.6 4-1.4-4.6 10.7-6.7Z"/>},
 ];
 function SocialLinks() {
   const shown = SOCIAL.filter(s => s.url || PREVIEW_SOCIAL);
@@ -136,7 +136,7 @@ function SocialLinks() {
   return <ul className="social" aria-label="Aarvish India on social media">{shown.map(s =>
     <li key={s.name}><a href={s.url || '#'} target="_blank" rel="noopener" aria-label={'Aarvish India on ' + s.name} title={s.name}><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">{s.icon}</svg></a></li>)}</ul>;
 }
-// While the profile addresses are still to come, show every icon so the layout can be reviewed.
+// Set to true to show every icon, even one with no address yet, while reviewing the layout.
 const PREVIEW_SOCIAL = false;
 export function SiteFooter({home=''}) {
   return <>

@@ -263,3 +263,26 @@
   .step-photo { aspect-ratio:auto; height:clamp(120px,calc(100svh - 560px),260px); margin-bottom:clamp(12px,2.2vh,22px); }
   .step-number { padding-bottom:clamp(8px,1.6vh,16px); margin-bottom:clamp(10px,1.8vh,18px); font-size:clamp(34px,min(4vw,6vh),56px); }
 }
+
+/* Fewer forms (Moringa has two, the nutrition mix one). Two cards stay the size of three and sit
+   centred; a single card lies on its side, the picture beside the name and specifications. */
+@media (min-width:768px) {
+  .form-cards-2 { grid-template-columns:repeat(2,minmax(0,1fr)); width:min(100%, 900px); margin-inline:auto; }
+  .form-cards-1 { grid-template-columns:minmax(0,1fr); width:min(100%, 1040px); margin-inline:auto; }
+  .form-cards-1 .form-card { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); column-gap:clamp(28px,4vw,64px); align-items:center; }
+  .form-cards-1 .form-card-body { padding-top:0; }
+}
+@media (min-width:901px) and (min-height:600px) and (orientation:landscape) {
+  .forms .form-cards-1 { grid-template-rows:auto; }
+  .form-cards-1 .form-card { grid-row:auto; grid-template-rows:auto; }
+  /* The picture keeps its 4:3 shape and takes the height the heading leaves. */
+  .form-cards-1 .form-card-art { justify-self:end; width:min(100%, calc((100svh - 300px) * 4 / 3)); }
+  .form-cards-1 .form-card-art img { aspect-ratio:4/3; flex:none; width:100%; height:auto; }
+}
+
+/* Phones: pepper, moringa and nutrition have no phone crop of their own. Their products sit in the
+   right half of the wide photo, so the frame is anchored there and a little shorter to fit them all. */
+@media (max-width:767px) {
+  .page-hero:not(.page-hero-cardamom) .page-hero-photo { height:min(96vw, 420px); }
+  .page-hero:not(.page-hero-cardamom) .page-hero-photo img { object-position:95% 60%; }
+}
