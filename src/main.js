@@ -37,7 +37,8 @@ function setMenu(open) {
 setMenu(false);
 mobile.addEventListener('change',()=>setMenu(false));
 menu.addEventListener('click',()=>setMenu(menu.getAttribute('aria-expanded') !== 'true'));
-nav.addEventListener('click',()=>setMenu(false));
+// Following a link closes the phone menu; opening the Products list inside it does not.
+nav.addEventListener('click',event=>{if(event.target.closest('a'))setMenu(false);});
 document.addEventListener('keydown', event=>{
   if(event.key==='Escape' && mobile.matches && !nav.hidden) {setMenu(false);menu.focus();}
 });
@@ -82,8 +83,9 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)',()=>{
   // Sourcing map: states fade in, then each place's ring pops and its picture drops on (CSS).
   ScrollTrigger.create({trigger:'#origin',start:'top 75%',once:true,onEnter:()=>document.querySelector('#origin').classList.add('map-in')});
   // Each category's gold ornament replays every time the visitor lands on the category, scrolling
-  // down into it or back up into it. It starts once the scroll has come to rest there, not while
-  // the section is still sliding in: the lines grow out from the centre and the diamond spins in.
+  // down into it or back up into it. It starts 0.2s after the scroll has come to rest there, not
+  // while the section is still sliding in: the lines grow out from the centre and the diamond spins in.
+  const ORNAMENT_DELAY_MS=200;
   const ornaments=categories.map(section=>({section, ornament:section.querySelector('.ornament'), armed:true}));
   ornaments.forEach(o=>gsap.set(o.ornament,{scaleX:0}));
   const playOrnament=({ornament})=>gsap.timeline()
@@ -91,15 +93,18 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)',()=>{
     .fromTo(ornament.querySelector('i'),{scale:0,rotation:-135},{scale:1,rotation:45,duration:.5,ease:'back.out(2)',overwrite:true},.15);
   const landOrnaments=()=>{
     ornaments.forEach(o=>{
-      const r=o.section.getBoundingClientRect();
-      // Landed: the category fills the screen (its top at or near the top, its body still in view).
-      const landed=r.top<=innerHeight*.3 && r.bottom>=innerHeight*.5;
+      const r=o.ornament.getBoundingClientRect();
+      // Landed: the page has stopped with the ornament itself on screen, in its upper 70% (phones
+      // also stop part-way through a category, with the ornament out of sight above or below).
+      const landed=r.top>=0 && r.bottom<=innerHeight*.7;
       if(landed && o.armed){o.armed=false; playOrnament(o);}
-      // Away from it, the ornament resets, ready to play on the next landing.
-      else if(!landed && !o.armed){o.armed=true; gsap.killTweensOf(o.ornament); gsap.set(o.ornament,{scaleX:0});}
+      // Once it is off screen, the ornament resets, ready to play on the next landing.
+      else if((r.bottom<=0 || r.top>=innerHeight) && !o.armed){o.armed=true; gsap.killTweensOf(o.ornament); gsap.set(o.ornament,{scaleX:0});}
     });
   };
-  ScrollTrigger.addEventListener('scrollEnd',landOrnaments);
+  // The last scroll event marks where the page stopped; the line starts 0.2s after it.
+  let stopped;
+  addEventListener('scroll',()=>{clearTimeout(stopped); stopped=setTimeout(landOrnaments,ORNAMENT_DELAY_MS);},{passive:true});
 });
 
 // Explicit product and enquiry links bypass the guided wheel sequence.

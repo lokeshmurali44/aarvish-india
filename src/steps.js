@@ -62,14 +62,29 @@ export function stepThrough(trigger, steps, {landing, exitDown, exitUp, slow, co
   // row, down to about a third of the peak, so the jitter of a slow drag doesn't count. peak is the
   // amount the fall started from; trough is the smallest amount since fading began.
   let lastSize = 0, lastSign = 0, shrinking = 0, peak = 0, trough = Infinity;
+  // A turn or a rise must show in two amounts in a row to count as a new swipe. A single odd amount
+  // is noise: a small backwards blip as the fingers lift off, or several amounts merged into one
+  // when a frame runs long (while the next section's pictures load, say). Either used to read as
+  // a second swipe and carry the page two sections. A clear turn (a mouse-wheel notch) counts at once.
+  // suspect: when a possible new swipe showed up, waiting for the next amount to confirm it.
+  let suspect = 0;
   const onWheel = event => {
     direct=false;
-    const now = performance.now(), size = Math.abs(event.deltaY), sign = Math.sign(event.deltaY);
+    const now = performance.now(), sign = Math.sign(event.deltaY);
+    // Firefox reports mouse wheels in lines (or pages) rather than pixels.
+    const size = Math.abs(event.deltaY) * (event.deltaMode === 1 ? 40 : event.deltaMode === 2 ? innerHeight : 1);
     const paused = now - lastWheel >= QUIET_MS;
     const reversed = sign !== 0 && lastSign !== 0 && sign !== lastSign;
     const fading = shrinking >= 6 && lastSize <= peak * .35;
     const jump = fading && size > lastSize * 1.5 && size > 6;
     const ramp = fading && trough <= 4 && size >= Math.max(trough * 3, 10);
+    if (!paused && !(reversed && size >= 40) && (reversed || jump || ramp) && !suspect) {
+      // Held back: the amounts so far stay as they were, so the next one is judged against them.
+      suspect = now; lastWheel = now;
+      return;
+    }
+    // Here a turn or rise is either clear, or the second in a row: a new swipe.
+    suspect = 0;
     if (paused || reversed || jump || ramp) {gestureAt = now; shrinking = 0; peak = size; trough = Infinity;}
     else if (size <= lastSize) {shrinking++; if (fading || (shrinking >= 6 && size <= peak * .35)) trough = Math.min(trough, size);}
     // Rising before any fade is the swipe still building up: the fall starts again from here.

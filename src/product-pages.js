@@ -12,7 +12,7 @@ export const pages = {
     description: 'Bulk green cardamom from Idukki: bold whole pods, husk-free powder and steam-distilled oil, packed in Coimbatore for trade buyers.',
     eyebrow: 'Cardamom · Idukki, Kerala',
     // Heading lines: three on larger screens, two on phones (each line rises out of its own mask).
-    heading: ['Green cardamom', 'from the', 'Idukki hills'],
+    heading: ['Green cardamom', 'from the Idukki', 'hills'],
     headingPhone: ['Green cardamom from', 'the Idukki hills'],
     lead: 'Whole pods, husk-free powder and steam-distilled oil, packed in Coimbatore for bulk orders.',
     hero: {image: 'hero-cardamom-range.jpg', phoneImage: 'hero-cardamom-range-phone.webp',
@@ -23,12 +23,11 @@ export const pages = {
       heading: 'Grown in the shade of the Western Ghats',
       text: 'Cardamom grows under the forest canopy of the Idukki hills, where cool mist and steady rain give the pods their deep green colour and strong aroma.',
       photos: [
-        ['farm/cardamom-1-plantation.jpg', 'Cardamom plants under the forest canopy on a misty Idukki hillside', 'Plantations under forest shade'],
+        ['farm/cardamom-1-forest-well.jpg', 'A moss-covered stone well among dense tropical plants and trees', 'Shade, water and thick green cover'],
         ['farm/cardamom-2-pods-on-plant.jpg', 'Green cardamom capsules growing near the base of the plant', 'Pods grow near the base of the plant'],
         ['farm/cardamom-3-harvest.jpg', 'Hands picking ripe cardamom pods into a bamboo basket', 'Picked by hand when ripe'],
         ['farm/cardamom-4-drying.jpg', 'Fresh cardamom pods spread on wooden trays in a curing house', 'Cured on trays to keep their colour'],
       ],
-      note: 'Photos are illustrations.',
     },
     forms: {
       eyebrow: 'One spice, three forms',
@@ -42,8 +41,8 @@ export const pages = {
       list: [
         ['Picked by hand', 'Ripe capsules are picked from the base of each plant, in several rounds through the season.', 'farm/cardamom-step-1.jpg', 'Hands picking ripe green cardamom pods from the base of a plant'],
         ['Cured', 'The pods are dried in curing houses, which locks in their green colour and aroma.', 'farm/cardamom-step-2.jpg', 'Wooden racks of cardamom pods drying inside a curing house'],
-        ['Graded', 'Pods are cleaned and sorted by size, so every lot matches its grade.', 'farm/cardamom-step-3.jpg', 'Cardamom pods sorted by size through brass sieves into three piles'],
-        ['Packed in Coimbatore', 'Our team packs each order to your quantity and sends it on its way.', 'farm/cardamom-step-4.jpg', 'Cardamom weighed on a scale and packed into bags inside jute sacks'],
+        ['Graded', 'Pods are cleaned and sorted by size, so every lot you receive matches its stated grade.', 'farm/cardamom-step-3.jpg', 'Cardamom pods sorted by size through brass sieves into three piles'],
+        ['Packed in Coimbatore', 'Our team in Coimbatore packs each order to your quantity and sends it on its way.', 'farm/cardamom-step-4.jpg', 'Cardamom weighed on a scale and packed into bags inside jute sacks'],
       ],
     },
     enquiry: {product: 'Green Cardamom', intro: 'Tell us the form, quantity and delivery destination. Submit the form and your enquiry is emailed straight to our team.'},

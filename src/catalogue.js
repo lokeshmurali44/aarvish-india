@@ -1,6 +1,7 @@
 import { createElement as h } from 'react';
 import { useState,useEffect,useRef } from 'react';
 import { categories } from './site.js';
+import { hasPage } from './product-pages.js';
 
 const presentation = [
   ['pods','Whole pods','Pod size','Ridged green cardamom pods on aged brass'],
@@ -13,7 +14,10 @@ const presentation = [
   ['capsules','Capsules','Capsule shell','Green botanical capsules on a saucer'],
   ['nutrition','Nutrition mix','Bulk sizes','Breakfast porridge beside a dish of nutrition mix']
 ];
-function EnquiryLinks({name}) {
+// A product whose category has its own page links to that product on the page; the others ask for
+// pricing until their page is built.
+function ProductLink({name,asset,category}) {
+  if(hasPage(category)) return h('a',{className:'button',href:category+'/#form-'+asset,'aria-label':'View full details of '+name},'View full details',h('span',{className:'button-arrow','aria-hidden':true},'→'));
   return h('a',{className:'button',href:'#contact','data-enquiry':name,'aria-label':'Request bulk pricing for '+name},'Request bulk pricing');
 }
 function SpecList({rows}) {
@@ -25,7 +29,7 @@ function CatchLayers() {
   return [h('img',{key:'pod',className:'caught-pod',src:imageSource('travel-pod.png'),alt:''}),
     h('img',{key:'rim',className:'bowl-rim',src:imageSource('pods.jpg'),alt:''})];
 }
-function ProductEntry({product,art,active}) {
+function ProductEntry({product,art,active,category}) {
   const [name,form,rows]=product;
   const [asset,,lead,alt]=art;
   const leadValue=rows.find(([key])=>key===lead)?.[1] ?? ({'Raw material':'Bold green cardamom','Extraction':'Steam-distilled from bold seeds','Capsule shell':'Vegan HPMC'})[lead];
@@ -34,7 +38,7 @@ function ProductEntry({product,art,active}) {
     h('div',{className:'product-info'},h('h3',null,name),h('p',{className:'form'},form),
       h('p',{className:'lead-spec'},h('strong',null,lead),' · ',leadValue),
       h('details',null,h('summary',null,'Product specifications'),h(SpecList,{rows:rows.filter(([key])=>key!==lead)})),
-      h(EnquiryLinks,{name})));
+      h(ProductLink,{name,asset,category})));
 }
 // Where the site's images live, relative to the current page: './' on the home page,
 // '../' on a product page (set by that page before it renders).
@@ -108,7 +112,7 @@ function ProductStory({category,arts}) {
         arts.map(([asset],i)=>h('img',{key:asset,className:'stage-frame '+(active===i?'on':''),src:imageSource(asset+'.jpg'),alt:'',loading:i?'lazy':undefined})),
         id==='cardamom' && active===0 && h(CatchLayers),
         !single && h('span',{key:active,className:'stage-count'},(active+1)+' / '+products.length)),
-      h('div',{className:'scroll-products'},products.map((product,i)=>h(ProductEntry,{key:product[0],product,art:arts[i],active:active===i}))))));
+      h('div',{className:'scroll-products'},products.map((product,i)=>h(ProductEntry,{key:product[0],product,art:arts[i],active:active===i,category:id}))))));
 }
 export function Catalogue() {
   let offset=0;

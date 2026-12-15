@@ -14,13 +14,12 @@ function Lines({wide, phone}) {
   return <>{set(wide, 'wide')}{set(phone, 'phone')}</>;
 }
 
-const formsLink = n => n > 1 ? 'See the ' + (['two', 'three', 'four'][n - 2] || n) + ' forms ↓' : 'See the product ↓';
+const formsLink = n => n > 1 ? 'See the ' + (['two', 'three', 'four'][n - 2] || n) + ' forms' : 'See the product';
 
 function Hero({page}) {
   const {hero} = page;
   return <section className="page-hero" aria-labelledby="page-title">
     <div className="wrap page-hero-copy">
-      <nav className="crumbs" aria-label="Breadcrumb"><a href={HOME}>Home</a><span aria-hidden="true">/</span><span aria-current="page">{page.name}</span></nav>
       <p className="eyebrow">{page.eyebrow}</p>
       <h1 id="page-title"><Lines wide={page.heading} phone={page.headingPhone}/></h1>
       <p className="lead">{page.lead}</p>
@@ -36,14 +35,13 @@ function Hero({page}) {
 function Farm({farm}) {
   return <section id="farm" className="page-section farm" aria-labelledby="farm-title">
     <div className="wrap">
-      <header className="section-head reveal"><p className="eyebrow">{farm.eyebrow}</p><h2 id="farm-title">{farm.heading}</h2><p>{farm.text}</p></header>
+      <header className="section-head"><p className="eyebrow">{farm.eyebrow}</p><h2 id="farm-title"><span className="rise">{farm.heading}</span></h2><p>{farm.text}</p></header>
       <div className="farm-grid">{farm.photos.map(([file, alt, caption], i) =>
         <figure key={file} className={'farm-photo farm-photo-' + (i + 1)}>
           <div className="farm-frame"><img src={imageSource(file)} width="1400" height="933" alt={alt} loading="lazy" decoding="async"/></div>
           <figcaption>{caption}</figcaption>
         </figure>)}
       </div>
-      <p className="farm-note">{farm.note}</p>
     </div>
   </section>;
 }
@@ -51,12 +49,11 @@ function Farm({farm}) {
 function Forms({forms}) {
   return <section id="forms" className="page-section forms" aria-labelledby="forms-title">
     <div className="wrap">
-      <header className="section-head reveal"><p className="eyebrow">{forms.eyebrow}</p><h2 id="forms-title">{forms.heading}</h2></header>
+      <header className="section-head"><div className="ornament" aria-hidden="true"><i/></div><p className="eyebrow">{forms.eyebrow}</p><h2 id="forms-title"><span className="rise">{forms.heading}</span></h2></header>
       <div className="form-cards">{forms.products.map(([name, form, specs], i) =>
         <article key={name} className="form-card" id={'form-' + forms.images[i][0].replace('.jpg', '')}>
-          <div className="form-card-art"><img src={imageSource(forms.images[i][0])} width="480" height="360" alt={forms.images[i][1]} loading="lazy" decoding="async"/></div>
+          <div className="form-card-art image-frame"><img src={imageSource(forms.images[i][0])} width="480" height="360" alt={forms.images[i][1]} loading="lazy" decoding="async"/></div>
           <div className="form-card-body">
-            <p className="form-card-index">{String(i + 1).padStart(2, '0')}</p>
             <h3>{name}</h3>
             <p className="form-card-form">{form}</p>
             <dl>{specs.map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
@@ -71,7 +68,7 @@ function Forms({forms}) {
 function Steps({steps}) {
   return <section id="process" className="page-section steps" aria-labelledby="steps-title">
     <div className="wrap">
-      <header className="section-head reveal"><p className="eyebrow">{steps.eyebrow}</p><h2 id="steps-title">{steps.heading}</h2></header>
+      <header className="section-head"><p className="eyebrow">{steps.eyebrow}</p><h2 id="steps-title"><span className="rise">{steps.heading}</span></h2></header>
       <ol className="step-list">{steps.list.map(([title, text, image, alt], i) =>
         <li key={title}>{image && <div className="step-photo"><img src={imageSource(image)} alt={alt} width="1000" height="667" loading="lazy" decoding="async"/></div>}<span className="step-number" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><h3>{title}</h3><p>{text}</p></li>)}
       </ol>
@@ -82,7 +79,7 @@ function Steps({steps}) {
 function More({current}) {
   return <section className="page-section more" aria-labelledby="more-title">
     <div className="wrap">
-      <header className="section-head reveal"><p className="eyebrow">Explore more</p><h2 id="more-title">More from Aarvish India</h2></header>
+      <header className="section-head"><p className="eyebrow">Explore more</p><h2 id="more-title"><span className="rise">More from Aarvish India</span></h2></header>
       <div className="more-cards">{others.filter(([id]) => id !== current).map(([id, name, text, image]) =>
         <a key={id} className="more-card" href={hasPage(id) ? HOME + id + '/' : HOME + '#' + id}>
           <span className="more-card-art"><img src={imageSource(image)} width="1672" height="941" alt="" loading="lazy" decoding="async"/></span>

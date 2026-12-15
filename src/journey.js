@@ -53,8 +53,6 @@ function buildBanners(mobile, {landing, exitDown, slow, covered}) {
     const at = i - 1;
     timeline
       .fromTo(banners[i], {clipPath: hidden}, {clipPath: 'inset(0% 0% 0% 0%)', duration: 1}, at)
-      .fromTo(image(i), {scale:1.045}, {scale:1, duration:1}, at)
-      .fromTo(image(i - 1), {scale:1}, {scale:1.035, duration:1, immediateRender:false}, at)
       // Parallax: each photo trails the wipe a little, so it moves slower than the banner edge and text.
       .fromTo(image(i), {[drift]: 6}, {[drift]: 0, duration: 1, ease: 'power1.out'}, at)
       .fromTo(image(i - 1), {[drift]: 0}, {[drift]: -3, duration: 1, immediateRender: false}, at)
@@ -78,7 +76,9 @@ function buildBanners(mobile, {landing, exitDown, slow, covered}) {
 
   const trigger = ScrollTrigger.create({
     trigger: intro, start: 'top top', end: () => '+=' + innerHeight * BANNER_STEP * last,
-    pin: true, scrub: .25, animation: timeline
+    // The wipe follows the step's own scroll exactly (no catch-up after the page stops), so a banner
+    // step takes the same 0.6s as every other step on the site.
+    pin: true, scrub: true, animation: timeline
   });
   // One wheel notch, trackpad swipe or touch swipe moves one step.
   const stepper = stepThrough(trigger, last + 1, {landing, exitDown, slow, covered});

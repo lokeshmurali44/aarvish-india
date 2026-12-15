@@ -511,3 +511,48 @@ html.steps-hold { touch-action:none; touch-action:pinch-zoom; overscroll-behavio
     -webkit-mask-image:linear-gradient(transparent,#000 16%,#000 84%,transparent); mask-image:linear-gradient(transparent,#000 16%,#000 84%,transparent);
   }
 }
+
+/* Products menu in the header: a button with an arrow that opens every category. */
+.products-menu { position:relative; }
+.products-toggle { display:inline-flex; align-items:center; gap:6px; padding:0; border:0; background:none; color:inherit; font:inherit; cursor:pointer; }
+.products-toggle:hover { text-decoration:underline; }
+.products-toggle svg { transition:rotate .3s cubic-bezier(.2,.8,.2,1); }
+.products-menu.is-open .products-toggle svg { rotate:180deg; }
+.products-panel { display:none; }
+.products-panel ul { list-style:none; margin:0; padding:0; }
+.products-panel li a { display:grid; grid-template-columns:64px 1fr; gap:14px; align-items:center; padding:10px; border-radius:6px; text-decoration:none; }
+.products-panel li a:hover, .products-panel li a:focus-visible { background:#efe4cc; text-decoration:none; }
+.products-panel img { width:64px; height:48px; object-fit:cover; border-radius:4px; }
+.products-panel strong { display:block; font:400 19px/1.2 var(--display); color:var(--green); }
+.products-panel small { display:block; margin-top:2px; font-size:.82rem; line-height:1.35; color:#526357; }
+.products-all { display:flex; justify-content:space-between; margin:6px 10px 2px; padding-top:12px; border-top:1px solid var(--line); font-size:.9rem; font-weight:700; color:var(--green); }
+@media (min-width:768px) {
+  /* Desktop: a panel that drops from under the word, with a short bridge so the hover isn't lost. */
+  .products-panel { display:block; position:absolute; top:calc(100% + 14px); left:50%; z-index:20; width:380px; padding:10px 10px 14px;
+    background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:10px; box-shadow:0 22px 44px #3a2e1629;
+    opacity:0; visibility:hidden; translate:-50% 8px; transition:opacity .22s ease, translate .3s cubic-bezier(.2,.8,.2,1), visibility 0s .3s; }
+  .products-panel::before { content:""; position:absolute; inset:-16px 0 auto; height:16px; }
+  .products-menu.is-open .products-panel { opacity:1; visibility:visible; translate:-50% 0; transition:opacity .22s ease, translate .3s cubic-bezier(.2,.8,.2,1); }
+}
+@media (max-width:767px) {
+  /* Inside the phone menu the list opens in place under "Products". */
+  .products-toggle { width:100%; justify-content:space-between; padding:12px; font-size:16px; }
+  .products-menu.is-open .products-panel { display:block; padding:0 0 8px 4px; }
+  .products-panel li a { grid-template-columns:52px 1fr; gap:12px; padding:8px; }
+  .products-panel img { width:52px; height:40px; }
+  .products-panel strong { font-size:17px; }
+  .products-all { margin:4px 8px 0; padding-block:12px 4px; }
+}
+@media (prefers-reduced-motion:reduce) { .products-toggle svg, .products-panel { transition:none !important; } }
+
+/* Footer social icons: round outlined buttons that fill green on hover. */
+.social { display:flex; gap:10px; list-style:none; margin:0; padding:0; }
+.social a { display:grid; place-items:center; width:40px; height:40px; border:1px solid #c28c1780; border-radius:50%; color:var(--green); transition:background .25s ease, color .25s ease, border-color .25s ease, translate .25s ease; }
+.social a:hover { background:var(--green); border-color:var(--green); color:#fff; translate:0 -2px; }
+.social svg { width:18px; height:18px; }
+@media (max-width:767px) { footer.wrap { justify-content:center; text-align:center; gap:18px; } footer.wrap > * { flex-basis:100%; display:flex; justify-content:center; } }
+@media (prefers-reduced-motion:reduce) { .social a { transition:none; } }
+
+/* "View full details →": the arrow nudges forward on hover. */
+.button-arrow { display:inline-block; margin-left:8px; transition:translate .25s ease; }
+.button:hover .button-arrow { translate:4px 0; }

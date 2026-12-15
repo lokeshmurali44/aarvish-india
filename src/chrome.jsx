@@ -1,6 +1,7 @@
-import React from 'react';
+import React, {useEffect,useRef,useState} from 'react';
 import {categories} from './site.js';
 import {imageSource,productImage} from './catalogue.js';
+import {others,hasPage} from './product-pages.js';
 // The parts every page shares: header, trade enquiry form, footer and back-to-top button.
 // home: the path back to the home page ('' on the home page itself, '../' on a product page).
 // Enquiries are emailed to Aarvish India through FormSubmit (formsubmit.co), which needs no
@@ -65,8 +66,36 @@ export async function submitEnquiry(event, cleared) {
     status.append(link, ' or write to ' + ENQUIRY_EMAIL + '.');
   }
 }
+// Products in the header: a button with an arrow that opens every category. On desktop it drops
+// down as a panel (it also opens on hover); inside the phone menu it opens in place.
+// A category with its own page links there; the others open their section on the home page.
+// Small product photos for the list (the banner photos are far larger than it needs).
+const MENU_THUMBS={cardamom:'pods.jpg',pepper:'black.jpg',moringa:'moringa.jpg',nutrition:'nutrition.jpg'};
+function ProductsMenu({home}) {
+  const [open,setOpen]=useState(false);
+  const box=useRef(null), hover=useRef(0);
+  useEffect(()=>{
+    if(!open)return;
+    const outside=event=>{if(!box.current.contains(event.target))setOpen(false);};
+    const escape=event=>{if(event.key==='Escape'){setOpen(false);box.current.querySelector('button').focus();event.stopPropagation();}};
+    document.addEventListener('pointerdown',outside);document.addEventListener('keydown',escape,true);
+    return ()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape,true);};
+  },[open]);
+  const desktop=()=>matchMedia('(min-width:768px) and (hover:hover)').matches;
+  const enter=()=>{if(desktop()){clearTimeout(hover.current);setOpen(true);}};
+  const leave=()=>{if(desktop()){clearTimeout(hover.current);hover.current=setTimeout(()=>setOpen(false),180);}};
+  return <div className={'products-menu'+(open?' is-open':'')} ref={box} onMouseEnter={enter} onMouseLeave={leave}
+    onBlur={event=>{if(!box.current.contains(event.relatedTarget))setOpen(false);}}>
+    <button type="button" className="products-toggle" aria-expanded={open} aria-controls="products-list" onClick={()=>setOpen(!open)}>Products<svg aria-hidden="true" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="m2.5 4.5 3.5 3.5 3.5-3.5"/></svg></button>
+    <div id="products-list" className="products-panel">
+      <ul>{others.map(([id,name,text,image])=><li key={id}><a href={hasPage(id)?home+id+'/':home+'#'+id} onClick={()=>setOpen(false)}>
+        <img src={imageSource(MENU_THUMBS[id]||image)} alt="" width="64" height="48" loading="lazy"/><span><strong>{name}</strong><small>{text}</small></span></a></li>)}</ul>
+      <a className="products-all" href={home+'#products'} onClick={()=>setOpen(false)}>View all products <span aria-hidden="true">→</span></a>
+    </div>
+  </div>;
+}
 export function SiteHeader({home=''}) {
-  return <header className="site-header"><div className="wrap nav"><a href={home||"#"} aria-label="Aarvish India home"><img className="nav-logo" width="149" height="52" src={imageSource("logo-nav.png")} alt="Aarvish India"/></a><button hidden id="menu-toggle" aria-controls="main-nav" aria-expanded="false" aria-label="Navigation menu"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path className="hamburger" d="M3 6h18M3 12h18M3 18h18"/><path className="close-menu" d="m5 5 14 14M19 5 5 19"/></svg></button><nav id="main-nav" aria-label="Main navigation"><a href={home+"#products"}>Products</a><a href={home+"#about"}>About us</a><a href={home+"#origin"}>Sourcing</a><a className="button" href="#contact">Trade enquiry ↗</a></nav></div></header>;
+  return <header className="site-header"><div className="wrap nav"><a href={home||"#"} aria-label="Aarvish India home"><img className="nav-logo" width="149" height="52" src={imageSource("logo-nav.png")} alt="Aarvish India"/></a><button hidden id="menu-toggle" aria-controls="main-nav" aria-expanded="false" aria-label="Navigation menu"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path className="hamburger" d="M3 6h18M3 12h18M3 18h18"/><path className="close-menu" d="m5 5 14 14M19 5 5 19"/></svg></button><nav id="main-nav" aria-label="Main navigation"><ProductsMenu home={home}/><a href={home+"#about"}>About us</a><a href={home+"#origin"}>Sourcing</a><a className="button" href="#contact">Trade enquiry ↗</a></nav></div></header>;
 }
 const DEFAULT_INTRO='Tell us what you need and where it will be delivered. Submit the form and your enquiry is emailed straight to our team.';
 // reset: the product the form returns to after a sent enquiry (a product page keeps its own product).
@@ -92,9 +121,26 @@ export function EnquirySection({ready,enquiryProduct,setEnquiryProduct,intro=DEF
 </form><noscript><p><a href="mailto:aarvishindia@gmail.com">Email Aarvish India</a> or <a href="https://wa.me/919566933044">enquire on WhatsApp</a>.</p></noscript></div></section>
 </>;
 }
+// Aarvish India's social media pages: put each profile's full address in url.
+// An icon is only shown once its address is filled in.
+export const SOCIAL = [
+  {name:'Facebook', url:'', icon:<path d="M13.5 22v-8h2.8l.5-3.5h-3.3V8.4c0-1 .3-1.7 1.8-1.7H17V3.6c-.3 0-1.4-.1-2.6-.1-2.6 0-4.4 1.6-4.4 4.5v2.5H7.2V14H10v8Z"/>},
+  {name:'X', url:'', icon:<path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L2 3h6.4l4.4 5.8Zm-1.1 16.2h1.7L7.4 4.7H5.6Z"/>},
+  {name:'Instagram', url:'', icon:<><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2"/><circle cx="17.3" cy="6.7" r="1.3"/></>},
+  {name:'YouTube', url:'', icon:<path fillRule="evenodd" d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8ZM10 15V9l5.2 3Z"/>},
+  {name:'Telegram', url:'', icon:<path d="M21.5 3.6 2.9 10.8c-1.3.5-1.2 1.3-.2 1.6l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.5-1.5ZM9.9 14.3l-.6 4-1.4-4.6 10.7-6.7Z"/>},
+];
+function SocialLinks() {
+  const shown = SOCIAL.filter(s => s.url || PREVIEW_SOCIAL);
+  if (!shown.length) return null;
+  return <ul className="social" aria-label="Aarvish India on social media">{shown.map(s =>
+    <li key={s.name}><a href={s.url || '#'} target="_blank" rel="noopener" aria-label={'Aarvish India on ' + s.name} title={s.name}><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">{s.icon}</svg></a></li>)}</ul>;
+}
+// While the profile addresses are still to come, show every icon so the layout can be reviewed.
+const PREVIEW_SOCIAL = false;
 export function SiteFooter({home=''}) {
   return <>
-<footer className="wrap"><a href={home||"#"} aria-label="Aarvish India home"><img width="145" height="52" src={imageSource("logo.svg")} alt="Aarvish India"/></a><span>Coimbatore, Tamil Nadu, India</span></footer>
+<footer className="wrap"><a href={home||"#"} aria-label="Aarvish India home"><img width="145" height="52" src={imageSource("logo.svg")} alt="Aarvish India"/></a><SocialLinks/><span>Coimbatore, Tamil Nadu, India</span></footer>
 {/* Round back-to-top button: shown once the visitor has scrolled down a little. */}
 <a className="to-top" href="#" aria-label="Back to top" title="Back to top"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></a>
 </>;

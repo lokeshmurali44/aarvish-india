@@ -10,9 +10,10 @@
 .page-hero h1 { color:#16452d; font-size:clamp(44px,4.9vw,78px); line-height:1.04; letter-spacing:-.03em; }
 .page-hero .lead { max-width:40ch; font-size:clamp(1rem,1.35vw,1.15rem); margin:22px 0 30px; }
 .page-hero .actions { gap:24px; }
-.page-hero-photo { position:absolute; z-index:2; inset:0 0 0 38%; margin:0; }
-.page-hero-photo img { width:100%; height:100%; object-fit:cover; object-position:70% 55%;
-  -webkit-mask-image:linear-gradient(90deg, transparent, #000 22%); mask-image:linear-gradient(90deg, transparent, #000 22%); }
+/* The photo fills the banner edge to edge and is placed as on the home page's cardamom banner,
+   so the bowl, the oil and the powder all stay in view on the right. */
+.page-hero-photo { position:absolute; z-index:2; inset:0; margin:0; }
+.page-hero-photo img { width:100%; height:100%; object-fit:cover; object-position:88% 50%; }
 
 /* Each heading line is its own mask for the rising-text reveal (product.js). */
 .page-hero h1 .line { display:block; width:max-content; white-space:nowrap; overflow:hidden; padding:0 .08em .1em 0; margin:0 -.08em -.1em 0; }
@@ -20,9 +21,6 @@
 .page-hero h1 .line-phone { display:none; }
 
 /* Breadcrumb: a quiet way back home above the eyebrow. */
-.crumbs { display:flex; gap:8px; align-items:center; font-size:.85rem; color:#5b4a2a; margin-bottom:22px; }
-.crumbs a { color:var(--green); text-decoration:none; }
-.crumbs a:hover { text-decoration:underline; }
 
 /* Key facts: one row of four, divided by fine gold rules. */
 .facts { position:relative; z-index:3; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin:0 auto 36px; padding-top:22px; border-top:1px solid #c28c1773; }
@@ -35,40 +33,43 @@
 .page-section { padding-block:clamp(72px,9vw,128px); }
 .section-head { margin-bottom:clamp(32px,4vw,56px); }
 .section-head h2 { max-width:22ch; }
+/* The steps heading reads on one line on wider screens; phones wrap it as the width needs. */
+@media (min-width:768px) { #process .section-head h2 { max-width:none; } }
 /* A heading with an introduction: the text sits beside the heading on wider screens. */
 @media (min-width:900px) {
   .section-head:has(> p:not(.eyebrow)) { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); column-gap:clamp(32px,6vw,96px); align-items:end; }
   .section-head:has(> p:not(.eyebrow)) .eyebrow { grid-column:1/-1; }
   .section-head:has(> p:not(.eyebrow)) p:not(.eyebrow) { margin:0; max-width:46ch; }
 }
-.section-head h2 { color:#16452d; font-size:clamp(32px,3.6vw,52px); letter-spacing:-.02em; }
-.section-head p:not(.eyebrow) { font-size:clamp(1rem,1.3vw,1.12rem); margin:18px 0 0; color:#3b463e; }
+.section-head h2 { font-size:clamp(32px,3.6vw,52px); letter-spacing:-.02em; }
+.section-head p:not(.eyebrow) { font-size:clamp(1rem,1.3vw,1.12rem); margin:18px 0 0; color:var(--ink); }
 
 /* From the farm: one large photo beside three smaller ones. */
 .farm-grid { display:grid; grid-template-columns:1.35fr 1fr 1fr; grid-template-rows:auto auto; gap:clamp(12px,1.4vw,20px); }
 .farm-photo { margin:0; min-width:0; }
 .farm-photo-1 { grid-row:1 / span 2; display:flex; flex-direction:column; }
 .farm-photo-2 { grid-column:2 / span 2; }
-.farm-frame { overflow:hidden; border-radius:4px; background:#e9dfc6; aspect-ratio:3/2; }
+.farm-frame { overflow:hidden; background:var(--warm); aspect-ratio:3/2; }
 .farm-photo-1 .farm-frame { flex:1; aspect-ratio:auto; min-height:420px; }
 .farm-photo-2 .farm-frame { aspect-ratio:2.1/1; }
 .farm-frame img { width:100%; height:100%; object-fit:cover; }
 .farm-photo-1 img { height:108%; margin-top:-4%; }
 .farm-photo figcaption { margin-top:10px; font-size:.85rem; color:#526357; }
-.farm-note { margin:22px 0 0; font-size:.8rem; color:#7a7462; }
 
 /* Three forms: cards side by side, each with its picture, specifications and an enquiry button. */
 .forms { background:var(--warm); }
 .form-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(16px,2vw,28px); }
-.form-card { display:flex; flex-direction:column; background:var(--paper); border:1px solid var(--line); border-radius:6px; overflow:hidden; transition:transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease; }
-.form-card:hover { transform:translateY(-4px); box-shadow:0 18px 36px #3a2e161f; }
-.form-card-art { aspect-ratio:4/3; overflow:hidden; background:#e9dfc6; }
+.forms .section-head { text-align:center; margin-inline:auto; }
+.forms .section-head h2 { margin-inline:auto; }
+.forms .ornament { margin-bottom:24px; }
+.form-card { display:flex; flex-direction:column; }
+.form-card-art { padding:8px; }
+.form-card-art img { aspect-ratio:4/3; height:auto; }
 .form-card-art img { width:100%; height:100%; object-fit:cover; transition:transform .6s cubic-bezier(.2,.8,.2,1); }
 .form-card:hover .form-card-art img { transform:scale(1.04); }
-.form-card-body { display:flex; flex-direction:column; flex:1; padding:clamp(20px,2vw,28px); }
-.form-card-index { margin:0 0 6px; font:400 15px var(--display); color:var(--gold); }
-.form-card h3 { color:#16452d; }
-.form-card-form { margin:6px 0 18px; color:#3b463e; }
+.form-card-body { display:flex; flex-direction:column; flex:1; padding:22px 0 0; }
+
+.form-card-form { margin:6px 0 18px; color:var(--ink); }
 .form-card dl { margin:0 0 24px; border-top:1px solid var(--line); }
 .form-card dl div { display:grid; grid-template-columns:minmax(110px,.8fr) 1fr; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); font-size:.95rem; }
 .form-card dt { font-weight:700; }
@@ -79,20 +80,20 @@
 .step-list { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(20px,2.4vw,36px); }
 .step-number { --rule:1; display:block; position:relative; font:400 clamp(40px,4vw,56px)/1 var(--display); color:var(--gold); padding-bottom:16px; margin-bottom:18px; }
 .step-number::after { content:""; position:absolute; left:0; right:0; bottom:0; height:1px; background:#c28c17aa; transform:scaleX(var(--rule)); transform-origin:left; }
-.step-list h3 { color:#16452d; font-size:clamp(21px,1.8vw,26px); }
-.step-list p { margin:10px 0 0; color:#3b463e; }
+.step-list h3 { font-size:clamp(21px,1.8vw,26px); }
+.step-list p { margin:10px 0 0; color:var(--ink); }
 
 /* More from Aarvish India: the other categories as picture cards. */
-.more { padding-top:clamp(64px,8vw,110px); border-top:1px solid var(--line); }
+.more { padding-top:clamp(64px,8vw,110px); border-block:1px solid var(--line); }
 .more-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(16px,2vw,28px); }
 .more-card { display:grid; gap:6px; text-decoration:none; }
-.more-card-art { display:block; aspect-ratio:16/10; overflow:hidden; border-radius:4px; margin-bottom:10px; background:#e2b687; }
+.more-card-art { display:block; aspect-ratio:16/10; overflow:hidden; margin-bottom:10px; background:#e2b687; }
 .more-card-art img { width:100%; height:100%; object-fit:cover; transition:transform .6s cubic-bezier(.2,.8,.2,1); }
 .more-card:hover .more-card-art img { transform:scale(1.05); }
-.more-card-name { font:400 clamp(22px,2vw,28px) var(--display); color:#16452d; }
+.more-card-name { font:400 clamp(22px,2vw,28px) var(--display); color:var(--ink); }
 .more-card-name span { display:inline-block; transition:transform .25s ease; }
 .more-card:hover .more-card-name span { transform:translateX(5px); }
-.more-card-text { color:#3b463e; font-size:.95rem; }
+.more-card-text { color:var(--ink); font-size:.95rem; }
 .more-card:focus-visible { outline:3px solid #9a6916; outline-offset:6px; }
 
 /* Tablets in portrait: the photo moves below the copy, as on phones. */
@@ -121,7 +122,6 @@
   .page-hero h1 .line-phone { display:block; width:auto; white-space:normal; }
   .page-hero .lead { margin:14px 0 24px; }
   .page-hero .actions { gap:8px 18px; }
-  .crumbs { margin-bottom:16px; }
   /* The taller phone crop fills the space under the buttons, its edges fading into the beige. */
   .page-hero-photo { position:relative; inset:auto; height:min(108vw, 470px); margin-top:-6px;
     -webkit-mask-image:linear-gradient(transparent,#000 15%,#000 85%,transparent); mask-image:linear-gradient(transparent,#000 15%,#000 85%,transparent); }
@@ -131,11 +131,11 @@
   .facts div:nth-child(3) { padding-left:0; border-left:0; }
   .facts dd { font-size:18px; }
 
-  /* Farm photos: the large one first, the other three in a row that swipes sideways. */
-  .farm-grid { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; gap:12px; margin-inline:-16px; padding-inline:16px; scroll-padding-inline:16px; scrollbar-width:none; }
-  .farm-grid::-webkit-scrollbar { display:none; }
-  .farm-photo { flex:0 0 82%; scroll-snap-align:start; }
+  /* Farm photos, stacked: the first two full width, then the last two side by side. */
+  .farm-grid { grid-template-columns:1fr 1fr; grid-template-rows:none; gap:20px 12px; }
+  .farm-photo-1, .farm-photo-2 { grid-column:1 / -1; grid-row:auto; }
   .farm-photo-1 .farm-frame, .farm-photo-2 .farm-frame { flex:none; aspect-ratio:4/3; min-height:0; }
+  .farm-photo-3 .farm-frame, .farm-photo-4 .farm-frame { aspect-ratio:1; }
   .farm-photo-1 img { height:100%; margin-top:0; }
 
   .form-cards, .more-cards, .step-list { grid-template-columns:1fr; }
@@ -147,21 +147,119 @@
 }
 
 @media (prefers-reduced-motion:reduce) {
-  .form-card, .form-card-art img, .more-card-art img, .more-card-name span { transition:none; }
+  .form-card-art img, .more-card-art img, .more-card-name span { transition:none; }
 }
 
 /* The enquiry section reuses the home page's; its heading gets a little more room on product pages. */
 .product-page .trade header h2 + p { margin-top:16px; }
 
 /* Step photos: one above each step's number. */
-.step-photo { aspect-ratio:4/3; overflow:hidden; border-radius:4px; margin-bottom:22px; background:#e9dfc6; }
+.step-photo { aspect-ratio:4/3; overflow:hidden; margin-bottom:22px; background:var(--warm); }
 .step-photo img { width:100%; height:100%; object-fit:cover; }
 @media (max-width:900px) and (min-width:768px) { .step-list { row-gap:44px; } }
-/* Phones: the four steps become a row that swipes sideways, in order, with the next one peeking in. */
+
+/* Arriving from a home page product (cardamom/#form-pods): the card clears the top edge. */
+.form-card { scroll-margin-top:28px; }
+
+/* ---- Scroll animation (product.js) ---- */
+#app { position:relative; }
+
+/* Photos inside frames drift slightly slower than the page: a little taller than their frame,
+   shifted by --py as they pass. Their entrance zoom is --zoom, a separate property, so the two
+   never fight. */
+.farm-photo:not(.farm-photo-1) img, .step-photo img { height:112%; translate:0 var(--py,-5%); scale:var(--zoom,1); }
+
+/* The journey line: on wide screens each step's gold rule reaches across the gap to the next,
+   so as they draw in order they read as one line running from picking to packing. */
+@media (min-width:901px) {
+  .step-list li:not(:last-child) .step-number::after { right:calc(-1 * clamp(20px,2.4vw,36px)); }
+}
+
+/* The product photos' gold frame draws around them as the forms scroll in (--draw, product.js),
+   in place of the home page's timed draw. */
+.form-card-art.image-frame::before { animation:none; clip-path:inset(0 calc((1 - var(--draw,1)) * 100%) calc((1 - var(--draw,1)) * 100%) 0); }
+
+/* Phones: the steps run down the page as a timeline. A gold line on the left joins numbered
+   circles and draws downward as the visitor scrolls (--journey, product.js); each number fills
+   in when the line reaches it. */
 @media (max-width:767px) {
-  .step-list { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; gap:14px; margin-inline:-16px; padding-inline:16px; scroll-padding-inline:16px; scrollbar-width:none; }
-  .step-list::-webkit-scrollbar { display:none; }
-  .step-list li { flex:0 0 80%; scroll-snap-align:start; display:block; }
+  .step-list { display:block; position:relative; padding-left:58px; }
+  .step-list::before, .step-list::after { content:""; position:absolute; left:20px; top:20px; bottom:20px; width:1px; }
+  .step-list::before { background:var(--line); }
+  .step-list::after { background:var(--gold); transform:scaleY(var(--journey,1)); transform-origin:top; }
+  .step-list li { display:block; position:relative; }
+  .step-list li + li { margin-top:40px; }
+  .step-list .step-number { --lit:1; position:absolute; left:-58px; top:0; z-index:1; display:grid; place-items:center; width:41px; height:41px; margin:0; padding:0;
+    border:1px solid var(--gold); border-radius:50%; font-size:17px; line-height:1;
+    color:color-mix(in srgb, var(--paper) calc(var(--lit) * 100%), var(--gold)); background:color-mix(in srgb, var(--gold) calc(var(--lit) * 100%), var(--paper)); }
+  .step-list .step-number::after { display:none; }
   .step-photo { margin-bottom:16px; }
-  .step-list .step-number { font-size:34px; padding-bottom:10px; margin-bottom:12px; }
+}
+
+/* Section heads: the home page's gold ornament above each eyebrow (centred only over the forms),
+   and the heading inside a mask so it can rise into view each time its section lands. */
+.section-head .ornament { grid-column:1/-1; margin:0 0 22px; }
+.forms .section-head .ornament { margin-inline:auto; }
+.section-head h2 { overflow:hidden; padding-bottom:.08em; margin-bottom:-.08em; }
+.section-head h2 .rise { display:block; }
+
+/* Desktop: one scroll moves one section (product.js), so every section fills exactly one screen
+   with its content centred, and its photos take their height from the screen, so the heading,
+   pictures and text always fit together however tall the window is. More from Aarvish India
+   shares the last screen with the footer. */
+@media (min-width:901px) and (min-height:600px) and (orientation:landscape) {
+  .product-page > .page-section, .product-page > .trade { min-height:100vh; min-height:100svh; display:flex; flex-direction:column; justify-content:center;
+    padding-block:clamp(40px,7vh,96px); }
+  .product-page > .more { min-height:calc(100svh - var(--footer,101px)); }
+  .product-page > .trade { padding-block:clamp(24px,5vh,96px); }
+  /* The hero is exactly one screen too, its copy spaced by the screen height. */
+  .page-hero { height:100vh; height:100svh; min-height:0; max-height:960px; }
+  .page-hero-copy { padding-block:clamp(96px,18vh,150px) clamp(24px,6vh,56px); }
+  .page-hero h1 { font-size:clamp(40px,min(4.9vw,8.4vh),78px); }
+  /* Screens wider than the photo (16:9): rather than stretching across and pulling the bowl in
+     under the heading, the photo keeps the full height and sits against the right edge, fading
+     into the beige on its left, and the heading is sized to end before the bowl. */
+  /* Narrower than 16:9: the photo is drawn a little smaller in the bottom-right corner, its top
+     and left edges fading into the beige, so the bowl sits below and right of the centred heading. */
+  @media (max-aspect-ratio:16/9) {
+    .page-hero-photo img { position:absolute; right:0; bottom:0; left:auto; top:auto; width:auto; max-width:none; height:88%; object-fit:cover;
+      -webkit-mask-image:linear-gradient(90deg, transparent, #000 18%), linear-gradient(transparent, #000 14%); -webkit-mask-composite:source-in;
+      mask-image:linear-gradient(90deg, transparent, #000 18%), linear-gradient(transparent, #000 14%); mask-composite:intersect; }
+  }
+  @media (min-aspect-ratio:16/9) {
+    .page-hero-photo img { position:absolute; inset:0 0 0 auto; width:auto; max-width:none; height:100%; object-fit:cover;
+      -webkit-mask-image:linear-gradient(90deg, transparent, #000 18%); mask-image:linear-gradient(90deg, transparent, #000 18%); }
+    .page-hero h1 { font-size:clamp(40px,min(4.9vw,8.4vh,calc((100vw - min(102.2svh,981px) - 40px - max(24px,50vw - 600px)) / 8.1)),78px); }
+  }
+  .facts { margin-bottom:clamp(20px,4.5vh,36px); padding-top:clamp(14px,2.6vh,22px); }
+  .product-page .section-head { margin-bottom:clamp(20px,4.5vh,52px); }
+  .product-page .section-head h2 { font-size:clamp(30px,min(3.6vw,6.4vh),52px); }
+
+  /* The farm: the photo grid takes the height left under the heading. */
+  .farm-grid { height:clamp(300px,calc(100svh - 330px),640px); grid-template-rows:minmax(0,1fr) minmax(0,1fr); }
+  .farm-photo { display:flex; flex-direction:column; min-height:0; }
+  .farm-photo .farm-frame, .farm-photo-2 .farm-frame, .farm-photo-1 .farm-frame { flex:1; min-height:0; aspect-ratio:auto; }
+
+  /* The forms: shorter pictures on shorter screens. */
+  /* The section is exactly one screen; the pictures take whatever height the heading and the
+     specifications leave (up to 480px), so the forms always fit and use the room they have. */
+  .product-page > .forms { height:100vh; height:100svh; }
+  .forms > .wrap { display:flex; flex-direction:column; justify-content:center; min-height:0; flex:1; }
+  /* The three cards share rows: one picture row (the same height for all three) and one row
+     for the names and specifications, so the names and buttons line up across the cards. */
+  .forms .form-cards { flex:0 1 auto; min-height:0; row-gap:0; grid-template-rows:minmax(136px,480px) auto; }
+  .form-card { display:grid; grid-row:span 2; grid-template-rows:subgrid; min-height:0; }
+  .form-card-art { min-height:0; display:flex; }
+  .form-card-art img { aspect-ratio:auto; height:auto; flex:1; min-height:0; }
+  .product-page > .forms { padding-block:clamp(28px,4vh,80px); }
+  .forms .section-head { margin-bottom:clamp(16px,3vh,44px); }
+  .forms .ornament { margin-bottom:clamp(12px,2.4vh,24px); }
+  .form-card-body { padding-top:clamp(12px,2vh,20px); }
+  .form-card-form { margin-bottom:clamp(10px,1.8vh,18px); }
+  .form-card dl { margin-bottom:clamp(14px,2.6vh,24px); }
+  .form-card dl div { padding-block:clamp(5px,1vh,10px); }
+
+  /* The steps: shorter photos on shorter screens. */
+  .step-photo { aspect-ratio:auto; height:clamp(120px,calc(100svh - 560px),260px); margin-bottom:clamp(12px,2.2vh,22px); }
+  .step-number { padding-bottom:clamp(8px,1.6vh,16px); margin-bottom:clamp(10px,1.8vh,18px); font-size:clamp(34px,min(4vw,6vh),56px); }
 }
