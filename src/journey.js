@@ -272,8 +272,33 @@ export function startJourney() {
     const categoryStops = () => [...document.querySelectorAll('.category')].flatMap(section => {
       const items = [...section.querySelectorAll('.scroll-products .product')];
       if (section.classList.contains('story-pinned')) return items.map((_, i) => pinnedStop(section, i));
-      return [section, ...items].map(el => docBox(el).y - bar.offsetHeight);
+      return fillStops(section, items);
     });
+    // Phones, as on the product pages: each swipe brings up as much new as fits under the bar.
+    // A section starts at its heading; each later stop puts the first product not yet wholly seen
+    // just under the bar, or, once the rest of the section fits, lines the end of its last product
+    // up with the bottom of the screen. A move of under a fifth of a screen goes straight to the end.
+    const fillStops = (section, items) => {
+      const covered = bar.offsetHeight, GAP = 24;
+      // Measured without the lift of a product's entrance animation.
+      const boxes = items.map(el => {const b = docBox(el), lift = Number(gsap.getProperty(el, 'y')) || 0; return {top: b.y - lift, bottom: b.y + b.h - lift};});
+      const end = Math.max(...boxes.map(b => b.bottom)) + GAP;
+      let y = docBox(section).y - covered;
+      const list = [y];
+      for (let guard = 0; guard < 20 && end > y + innerHeight; guard++) {
+        const hidden = boxes.filter(b => b.bottom > y + innerHeight && b.top - covered > y + 1);
+        const next = hidden.length ? hidden[0].top - covered : end - innerHeight;
+        const last = end - innerHeight;
+        const to = end - next <= innerHeight || (last - next < innerHeight * .2 && last + covered <= y + innerHeight) ? last : next;
+        // A move this small would feel like nothing happened. A few pixels: this stop moves down
+        // to show the whole section; a little more: the next section comes instead.
+        if (to - y < 48) {list[list.length - 1] = to; break;}
+        if (to - y < innerHeight * .15) break;
+        y = to;
+        list.push(y);
+      }
+      return list;
+    };
     // Last, one scroll shows the trade enquiry section and the footer together (the category bar
     // has scrolled away with the catalogue): the bottom of the page, or the top of the enquiry
     // section if both don't fit on the screen (phones).
@@ -290,8 +315,9 @@ export function startJourney() {
       // Desktop: the step between the map and the catalogue is slower, so the eye can follow the
       // cardamom pod flying from Idukki into the product bowl.
       slow: () => (!mobile && route ? [route.top()] : []),
-      // From the catalogue on, the sticky catalogue bar covers the top of the screen.
-      covered: y => (route && y >= route.bottom() - 2 ? bar.offsetHeight : 0)
+      // Through the catalogue the sticky catalogue bar covers the top of the screen; by the trade
+      // enquiry section it has scrolled away with the catalogue.
+      covered: y => (route && y >= route.bottom() - 2 && y < docBox(document.querySelector('#contact')).y - 2 ? bar.offsetHeight : 0)
     });
     heroTrigger = banners.trigger;
 

@@ -128,8 +128,8 @@ function scrollAnimation() {
 
   // As on the home page, each wheel notch, trackpad swipe or touch swipe moves one step. Desktop
   // steps a whole section at a time: the hero, the farm, the forms, the steps, the enquiry form,
-  // then the end of the page. Phones, like the home page on phones, also stop at each form card and
-  // each step of the journey, so one swipe brings up the next thing to read. Anything taller than
+  // then the end of the page. Phones stop more often within a section, each swipe bringing up as
+  // much new as fits on the screen and ending on the section's end (see phoneStops). Anything taller than
   // the screen is read through about three quarters of a screen at a time first.
   media.add({phone: '(max-width:767px)', desktop: '(min-width:768px) and (min-height:600px)'}, context => {
     const {phone, desktop} = context.conditions;
@@ -139,9 +139,43 @@ function scrollAnimation() {
     const pick = selectors => selectors.flatMap(s => [...document.querySelectorAll(s)]);
     // On phones each card and step sits a little below the top edge of the screen, not against it.
     const GAP = 20;
+    // Where an item sits on the page, without the lift of its entrance animation.
+    const box = el => {const r = el.getBoundingClientRect(), y = Number(gsap.getProperty(el, 'y')) || 0; return {top: r.top + scrollY - y, bottom: r.bottom + scrollY - y};};
+    // Phones: each swipe brings up as much new as fits on the screen. A section starts at its top;
+    // from there each stop puts the first item not yet wholly seen (a photo with its caption, a
+    // card, a step) near the top, or, once the rest of the section fits, lines the section's end
+    // up with the bottom of the screen, so no stop leaves something cut off below.
+    const phoneStops = () => {
+      const list = [];
+      for (const [section, items] of [['#farm', '.farm-photo'], ['#forms', '.form-card'], ['#process', '.step-list li'], ['#contact'], ['.more']]) {
+        const el = document.querySelector(section);
+        if (!el) continue;
+        const boxes = items ? [...el.querySelectorAll(items)].map(box) : [];
+        const end = boxes.length ? Math.max(...boxes.map(b => b.bottom)) + GAP : top(el) + el.offsetHeight;
+        let y = top(el);
+        list.push(y);
+        for (let guard = 0; guard < 20 && end > y + innerHeight; guard++) {
+          // The first item running past the bottom of the screen; one taller than the screen
+          // itself is read through by the stepper, so the stop goes on to the item after it.
+          const hidden = boxes.filter(b => b.bottom > y + innerHeight && b.top - GAP > y + 1);
+          const next = hidden.length ? hidden[0].top - GAP : end - innerHeight;
+          // The section end also wins when it is only a nudge further (a fifth of a screen) and skips nothing.
+          const last = end - innerHeight;
+          const to = end - next <= innerHeight || (last - next < innerHeight * .2 && last <= y + innerHeight) ? last : next;
+          // A move this small would feel like nothing happened. A few pixels: this stop moves down
+          // to show the whole section; a little more: the next section comes instead.
+          if (to - y < 48) {list[list.length - 1] = to; break;}
+          if (to - y < innerHeight * .15) break;
+          y = to;
+          // Close to the foot of the page, the last stop (the very bottom) does it instead.
+          if (y >= bottom() - innerHeight * .25) break;
+          list.push(y);
+        }
+      }
+      return [...list, bottom()];
+    };
     const stops = phone
-      ? () => [...pick(['#farm', '.farm-photo-2', '.farm-photo-3', '#forms', '.form-card', '#process', '.step-list li', '#contact', '.more'])
-          .map(el => el.matches('section') ? top(el) : top(el) - GAP - (el.matches('.form-card') ? gsap.getProperty(el, 'y') : 0)), bottom()]
+      ? phoneStops
       : () => [...pick(['#forms', '#process', '#contact', '.more']).map(top), bottom()];
     const first = ScrollTrigger.create({start: 0, end: () => top(document.querySelector('#farm'))});
     const stepper = stepThrough(first, 2, {landing: () => stops().map(y => Math.min(y, bottom())).sort((x, y) => x - y)});
