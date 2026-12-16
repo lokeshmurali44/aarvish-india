@@ -91,7 +91,7 @@ function initializePage() {
   const REVEAL = '.step-list li, .more-card';
   gsap.set(REVEAL, {autoAlpha: 0});
   const show = items => {
-    items = items.filter(item => !item.dataset.shown);
+    items = items.filter(item => !item.hasAttribute("data-shown"));
     items.forEach(item => item.dataset.shown = '');
     if (items.length) gsap.fromTo(items, {y: 28, autoAlpha: 0}, {y: 0, autoAlpha: 1, duration: .7, stagger: .1, ease: 'power2.out', clearProps: 'all'});
   };
@@ -103,17 +103,16 @@ function initializePage() {
   ScrollTrigger.addEventListener('refresh', sweep);
   afterLoad(sweep);
 
-  // Farm photos: each opens from the bottom like a window blind, the picture easing back to size.
-  ScrollTrigger.batch('.farm-photo', {start: 'top 85%', once: true, onEnter: items => {
-    gsap.fromTo(items.map(i => i.querySelector('.farm-frame')), {clipPath: 'inset(100% 0% 0% 0%)'}, {clipPath: 'inset(0% 0% 0% 0%)', duration: 1, stagger: .12, ease: 'power3.inOut', clearProps: 'clipPath'});
-    // The zoom runs on --zoom (the CSS scale), apart from the drift on --py (the CSS translate), so
-    // neither interrupts the other and nothing jumps when the zoom ends.
-    gsap.fromTo(items.filter(i => !i.matches('.farm-photo-1')).map(i => i.querySelector('img')), {'--zoom': 1.15}, {'--zoom': 1, duration: 1.4, stagger: .12, ease: 'power2.out'});
-    gsap.fromTo(items.map(i => i.querySelector('figcaption')), {autoAlpha: 0, y: 8}, {autoAlpha: 1, y: 0, duration: .5, stagger: .12, delay: .6, clearProps: 'all'});
-  }});
-  // The plantation photo starts close in on the plants and pulls back to show the whole estate as
-  // the visitor scrolls through the section, drifting slightly slower than the page as it goes.
-  gsap.fromTo('.farm-photo-1 img', {scale: 1.32, yPercent: -4}, {scale: 1, yPercent: 4, ease: 'none', scrollTrigger: {trigger: '.farm-photo-1', start: 'top bottom', end: 'bottom 30%', scrub: .5}});
+  // Arm offscreen photos before they enter so the first visible frame never flashes.
+  // Trigger each row independently, including photos below the fold on phones.
+  for (const photo of document.querySelectorAll('.farm-photo')) {
+    if (photo.getBoundingClientRect().top < innerHeight) continue;
+    photo.classList.add('farm-pending');
+    ScrollTrigger.create({
+      trigger: photo, start: 'top bottom', once: true,
+      onEnter: () => photo.classList.remove('farm-pending')
+    });
+  }
   // Each step photo settles from a slight zoom as its step arrives.
   ScrollTrigger.batch('.step-photo img', {start: 'top 92%', once: true, onEnter: items =>
     gsap.fromTo(items, {'--zoom': 1.14}, {'--zoom': 1, duration: 1.3, stagger: .1, ease: 'power3.out'})});
@@ -178,7 +177,6 @@ function scrollAnimation() {
       ? phoneStops
       : () => [...pick(['#forms', '#process', '#contact', '.more']).map(top), bottom()];
     // On phones, reveal the entire facts grid before moving on to the farm.
-    // The hero's bottom padding gives the last row room above the screen edge.
     const hero = document.querySelector('.page-hero');
     const first = ScrollTrigger.create({start: 0, end: () => {
       const heroEnd = top(hero) + hero.offsetHeight;
@@ -250,7 +248,7 @@ function scrollAnimation() {
   });
 
   // Framed photos drift a little slower than the page.
-  for (const image of gsap.utils.toArray('.farm-photo:not(.farm-photo-1) img, .step-photo img'))
+  for (const image of gsap.utils.toArray('.step-photo img'))
     gsap.fromTo(image, {'--py': '-10%'}, {'--py': '0%', ease: 'none', scrollTrigger: {trigger: image.parentElement, start: 'top bottom', end: 'bottom top', scrub: true}});
 
 

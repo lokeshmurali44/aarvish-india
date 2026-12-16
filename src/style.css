@@ -344,7 +344,14 @@ main { position:relative; }
 .to-top.is-shown { opacity:1; visibility:visible; transform:none; transition:opacity .3s ease, transform .35s cubic-bezier(.2,.8,.2,1), visibility 0s, background .2s; }
 .to-top svg { width:22px; height:22px; transition:transform .2s ease; }
 .to-top:hover { background:#004920; }
-.to-top:hover svg { transform:translateY(-2px); }
+.to-top::before {
+  content:""; position:absolute; inset:-5px; border-radius:50%; pointer-events:none;
+  background:conic-gradient(#C99539 var(--scroll-progress,0%), rgb(158 101 0 / 20%) 0);
+  mask:radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .to-top:hover svg { transform:translateY(-3px); }
+}
 .to-top:active { transform:scale(.94); }
 @media(max-width:767px){ .to-top { width:46px; height:46px; } }
 @media(min-width:768px) and (max-width:1100px) and (orientation:portrait){

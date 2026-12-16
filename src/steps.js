@@ -55,43 +55,46 @@ export function stepThrough(trigger, steps, {landing, exitDown, exitUp, slow, co
   let gestureAt = 0, stepAt = -Infinity, lastWheel = -Infinity;
   let direct = false;
   let moving = false, leaving = false;
-  // Trackpads send no pause between swipes: a new swipe shows up as a change of direction, or
-  // as the scroll amount rising again once the last swipe's momentum has been fading. The rise
-  // can be a sudden jump, or a gentle ramp from almost nothing when the fingers land mid-glide
-  // (the glide stops and the new swipe builds up). Fading means at least six falling amounts in a
-  // row, down to about a third of the peak, so the jitter of a slow drag doesn't count. peak is the
-  // amount the fall started from; trough is the smallest amount since fading began.
-  let lastSize = 0, lastSign = 0, shrinking = 0, peak = 0, trough = Infinity;
-  // A turn or a rise must show in two amounts in a row to count as a new swipe. A single odd amount
-  // is noise: a small backwards blip as the fingers lift off, or several amounts merged into one
-  // when a frame runs long (while the next section's pictures load, say). Either used to read as
-  // a second swipe and carry the page two sections. A clear turn (a mouse-wheel notch) counts at once.
-  // suspect: when a possible new swipe showed up, waiting for the next amount to confirm it.
-  let suspect = 0;
+  // Classify raw wheel events before Observer groups them by animation frame.
+  // A trackpad can deliver a pair of larger, coalesced deltas late in a glide.
+  // Only a sustained new push should re-arm a step without a quiet interval.
+  let direction = 0, peak = 0, lowSamples = 0, rising = 0, reverseDistance = 0;
   const onWheel = event => {
-    direct=false;
+    if (!event.deltaY || event.ctrlKey) return;
+    direct = false;
     const now = performance.now(), sign = Math.sign(event.deltaY);
-    // Firefox reports mouse wheels in lines (or pages) rather than pixels.
-    const size = Math.abs(event.deltaY) * (event.deltaMode === 1 ? 40 : event.deltaMode === 2 ? innerHeight : 1);
-    const paused = now - lastWheel >= QUIET_MS;
-    const reversed = sign !== 0 && lastSign !== 0 && sign !== lastSign;
-    const fading = shrinking >= 6 && lastSize <= peak * .35;
-    const jump = fading && size > lastSize * 1.5 && size > 6;
-    const ramp = fading && trough <= 4 && size >= Math.max(trough * 3, 10);
-    if (!paused && !(reversed && size >= 40) && (reversed || jump || ramp) && !suspect) {
-      // Held back: the amounts so far stay as they were, so the next one is judged against them.
-      suspect = now; lastWheel = now;
+    const unit = event.deltaMode === 1 ? 40 : event.deltaMode === 2 ? innerHeight : 1;
+    const size = Math.abs(event.deltaY) * unit;
+    const gap = now - lastWheel;
+    lastWheel = now;
+    const begin = () => {
+      gestureAt = now;
+      direction = sign;
+      peak = size;
+      lowSamples = rising = reverseDistance = 0;
+    };
+    if (!direction || gap >= QUIET_MS) {
+      // Tiny delayed same-direction deltas are still momentum.
+      if (sign === direction && gap < 400 && size < 5) return;
+      return begin();
+    }
+    if (sign !== direction) {
+      // Ignore lift-off jitter, but let a wheel notch reverse immediately.
+      reverseDistance += size;
+      if (reverseDistance >= 24) begin();
       return;
     }
-    // Here a turn or rise is either clear, or the second in a row: a new swipe.
-    suspect = 0;
-    if (paused || reversed || jump || ramp) {gestureAt = now; shrinking = 0; peak = size; trough = Infinity;}
-    else if (size <= lastSize) {shrinking++; if (fading || (shrinking >= 6 && size <= peak * .35)) trough = Math.min(trough, size);}
-    // Rising before any fade is the swipe still building up: the fall starts again from here.
-    else if (!fading) {shrinking = 0; peak = size;}
-    // Once fading, small rises are jitter.
-    else trough = Math.min(trough, size);
-    lastSize = size; lastSign = sign || lastSign; lastWheel = now;
+    reverseDistance = 0;
+    peak = Math.max(peak, size);
+    if (size <= Math.min(8, peak * .25)) {
+      lowSamples++;
+      rising = 0;
+    } else if (lowSamples >= 3 && size >= Math.max(14, peak * .3)) {
+      if (++rising >= 3) begin();
+    } else {
+      rising = 0;
+      if (lowSamples < 3) lowSamples = 0;
+    }
   };
   let touching = false;
   const onTouch = () => {direct=false;gestureAt = performance.now(); touching = true;};

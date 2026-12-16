@@ -140,6 +140,25 @@ function SocialLinks() {
 // Set to true to show every icon, even one with no address yet, while reviewing the layout.
 const PREVIEW_SOCIAL = false;
 export function SiteFooter({home=''}) {
+  useEffect(() => {
+    const button = document.querySelector('.to-top');
+    const root = document.documentElement;
+    const update = () => {
+      const distance = root.scrollHeight - root.clientHeight;
+      const progress = distance > 0 ? Math.min(1, Math.max(0, window.scrollY / distance)) : 0;
+      button.style.setProperty('--scroll-progress', progress * 100 + '%');
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(document.body);
+    window.addEventListener('scroll', update, {passive: true});
+    window.addEventListener('resize', update);
+    update();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, []);
   return <>
 <footer className="wrap"><a href={home||"#"} aria-label="Aarvish India home"><img width="145" height="52" src={imageSource("logo.svg")} alt="Aarvish India"/></a><SocialLinks/><span>Coimbatore, Tamil Nadu, India</span></footer>
 {/* Round back-to-top button: shown once the visitor has scrolled down a little. */}
